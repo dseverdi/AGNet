@@ -1,0 +1,2 @@
+name,hash,n,holes,T,opt_pg,fam,infer_secs,policy_own_k,policy_own_cov,policy_rm_k,policy_rm_cov,policy_rm_secs,policy_vs99_k,policy_vs99_cov,policy_vs99_completed,policy_vs99_secs,policy_vs99rm_k,policy_vs99rm_cov,policy_vs99rm_secs,policy_vs100_k,policy_vs100_cov,policy_vs100_completed,policy_vs100_secs,policy_vs100rm_k,policy_vs100rm_cov,policy_vs100rm_secs,policy_seq_len,secs
+tvrdja_s4,069174fd13041f48,339,33,399,49,tvrdja_s4,0.647,72,0.985178,58,0.985178,1.683,91,0.990369,0,0.121,67,0.990369,1.836,258,1.0,0,0.617,81,1.0,9.363,399,14.3

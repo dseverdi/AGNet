@@ -1,0 +1,9 @@
+family,N,nonoptimal,mean_excess,max_excess,frac
+min,97,94,8.34,16.0,0.969
+rand,10671,716,1.027,2.0,0.067
+random,304,16,1.125,2.0,0.053
+randvon,778,10,1.1,2.0,0.013
+fat,102,0,0.0,0.0,0.0
+randsimple,304,0,0.0,0.0,0.0
+simple,144,0,0.0,0.0,0.0
+vonkoch,4,0,0.0,0.0,0.0

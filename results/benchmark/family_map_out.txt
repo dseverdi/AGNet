@@ -1,0 +1,82 @@
+AGPIL hashes 12435 AGPVG unique hashes 12779
+family map rows 29 unmatched groups {('train', 'fat'): 54, ('train', 'random'): 111, ('train', 'randvon'): 121, ('train', 'vonkoch'): 2, ('dev', 'fat'): 7, ('dev', 'random'): 21, ('dev', 'randvon'): 13, ('test', 'fat'): 10, ('test', 'random'): 137, ('test', 'randvon'): 114, ('test', 'vonkoch'): 1, ('large', 'random'): 44, ('large', 'randvon'): 1}
+@@MAP
+split,family,archive,count
+dev,min,agp2007-minarea,9
+dev,rand,agp2007-orthorand,1004
+dev,rand,agp2008a-orthorand,71
+dev,rand,agp2008b-orthorand,71
+dev,randsimple,agp2009a-simplerand,14
+dev,randvon,agp2008a-rvk,58
+dev,simple,agp2008b-simplerand,5
+large,rand,agp2008a-orthorand,149
+large,rand,agp2008b-orthorand,149
+large,randsimple,agp2009a-simplerand,39
+large,randvon,agp2008a-rvk,2
+large,simple,agp2008b-simplerand,50
+test,fat,agp2008a-fat,5
+test,min,agp2007-minarea,10
+test,rand,agp2007-orthorand,1219
+test,rand,agp2008a-orthorand,246
+test,rand,agp2008b-orthorand,246
+test,randsimple,agp2009a-simplerand,138
+test,randvon,agp2008a-rvk,129
+test,simple,agp2008b-simplerand,72
+train,fat,agp2007-orthorand,1
+train,fat,agp2008a-fat,17
+train,min,agp2007-minarea,78
+train,rand,agp2007-orthorand,7863
+train,rand,agp2008a-orthorand,129
+train,rand,agp2008b-orthorand,129
+train,randsimple,agp2009a-simplerand,118
+train,randvon,agp2008a-rvk,340
+train,simple,agp2008b-simplerand,33
+dev,fat,UNMATCHED,7
+dev,random,UNMATCHED,21
+dev,randvon,UNMATCHED,13
+large,random,UNMATCHED,44
+large,randvon,UNMATCHED,1
+test,fat,UNMATCHED,10
+test,random,UNMATCHED,137
+test,randvon,UNMATCHED,114
+test,vonkoch,UNMATCHED,1
+train,fat,UNMATCHED,54
+train,random,UNMATCHED,111
+train,randvon,UNMATCHED,121
+train,vonkoch,UNMATCHED,2
+@@COUNTS
+split,family,count,n_min,n_max,opt_over_n_mean
+dev,fat,7,52,186,0.0111
+dev,min,9,26,196,0.1725
+dev,rand,1075,8,198,0.1472
+dev,random,21,20,100,0.1416
+dev,randsimple,14,20,100,0.1351
+dev,randvon,71,20,192,0.0801
+dev,simple,5,50,100,0.128
+large,rand,149,600,1000,0.148
+large,random,44,600,2250,0.1496
+large,randsimple,39,600,1500,0.1264
+large,randvon,3,600,900,0.0604
+large,simple,50,600,1000,0.1277
+test,fat,15,12,350,0.0153
+test,min,10,24,200,0.1717
+test,rand,1465,8,1000,0.1466
+test,random,137,20,500,0.1475
+test,randsimple,138,20,500,0.1299
+test,randvon,243,20,500,0.07
+test,simple,72,20,500,0.1291
+test,vonkoch,1,500,500,0.048
+train,fat,72,8,198,0.0139
+train,min,78,8,198,0.1729
+train,rand,7992,8,198,0.1471
+train,random,111,20,100,0.1477
+train,randsimple,118,20,100,0.1402
+train,randvon,461,20,192,0.0799
+train,simple,33,20,150,0.1389
+train,vonkoch,2,20,100,0.055
+@@POOL
+      8 agp2008a-fat
+     30 agp2008a-orthorand|agp2008b-orthorand
+    268 agp2008a-rvk
+      1 agp2009a-cvk
+    120 agp2009a-simplerand

@@ -1,0 +1,13 @@
+fam,split,N,n_range,mean_opt_vg,mean_opt_pg,mean_ratio_pg_over_vg,frac_pg_strictly_fewer,n_pg_gt_vg
+random,dev,21,20-100,9.286,8.333,0.912,0.667,0
+random,large,35,600-2250,114.457,104.171,0.909,1.0,0
+random,test,137,20-500,51.051,46.27,0.908,0.934,0
+random,train,111,20-100,9.694,8.838,0.922,0.568,0
+randsimple,dev,14,20-100,9.5,8.786,0.925,0.643,0
+randsimple,large,34,600-1500,98.088,89.235,0.911,1.0,0
+randsimple,test,138,20-500,44.072,40.094,0.911,0.928,0
+randsimple,train,117,20-100,8.897,8.128,0.921,0.564,0
+randvon,dev,13,20-100,5.231,4.308,0.837,0.615,0
+randvon,large,1,600-600,42.0,39.0,0.929,1.0,0
+randvon,test,114,20-500,21.614,18.825,0.877,0.921,0
+randvon,train,121,20-100,6.033,5.017,0.839,0.711,0

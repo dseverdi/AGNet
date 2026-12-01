@@ -1,0 +1,360 @@
+\begin{thebibliography}{48}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abrahamsen et~al.(2017)Abrahamsen, Adamaszek, and
+  Miltzow]{abrahamsen2017irr}
+Mikkel Abrahamsen, Anna Adamaszek, and Tillmann Miltzow.
+\newblock {Irrational Guards are Sometimes Needed}.
+\newblock In \emph{33rd International Symposium on Computational Geometry (SoCG
+  2017), LIPIcs 77}, 2017.
+\newblock \doi{10.4230/lipics.socg.2017.3}.
+
+\bibitem[Abrahamsen et~al.(2018)Abrahamsen, Adamaszek, and
+  Miltzow]{abrahamsen2018}
+Mikkel Abrahamsen, Anna Adamaszek, and Tillmann Miltzow.
+\newblock {The art gallery problem is $\exists\mathbb{R}$-complete}.
+\newblock In \emph{Proceedings of the 50th Annual ACM SIGACT Symposium on
+  Theory of Computing}, pp.\  65--73. ACM, 2018.
+\newblock \doi{10.1145/3188745.3188868}.
+
+\bibitem[Alain \& Bengio(2017)Alain and Bengio]{alain2017}
+Guillaume Alain and Yoshua Bengio.
+\newblock Understanding intermediate layers using linear classifier probes,
+  2017.
+\newblock ICLR 2017 Workshop Track. arXiv:1610.01644.
+
+\bibitem[Amit et~al.(2010)Amit, Mitchell, and Packer]{amit2010}
+Yoav Amit, Joseph S.~B. Mitchell, and Eli Packer.
+\newblock {Locating guards for visibility coverage of polygons}.
+\newblock \emph{International Journal of Computational Geometry \&
+  Applications}, 20\penalty0 (5):\penalty0 601--630, 2010.
+\newblock \doi{10.1142/s0218195910003451}.
+
+\bibitem[Baumgartner et~al.(2010)Baumgartner, Fekete, Kröller, and
+  Schmidt]{baumgartner2010}
+Tobias Baumgartner, Sándor~P. Fekete, Alexander Kröller, and Christiane
+  Schmidt.
+\newblock {Exact Solutions and Bounds for General Art Gallery Problems}.
+\newblock In \emph{2010 Proceedings of the Twelfth Workshop on Algorithm
+  Engineering and Experiments (ALENEX)}, pp.\  11--22. Society for Industrial
+  and Applied Mathematics, 2010.
+\newblock \doi{10.1137/1.9781611972900.2}.
+
+\bibitem[Belinkov(2022)]{belinkov2022}
+Yonatan Belinkov.
+\newblock Probing classifiers: Promises, shortcomings, and advances.
+\newblock \emph{Computational Linguistics}, 48\penalty0 (1):\penalty0 207--219,
+  2022.
+
+\bibitem[Bello et~al.(2017)Bello, Pham, Le, Norouzi, and Bengio]{bello2016}
+Irwan Bello, Hieu Pham, Quoc~V. Le, Mohammad Norouzi, and Samy Bengio.
+\newblock {Neural Combinatorial Optimization with Reinforcement Learning}.
+\newblock In \emph{International Conference on Learning Representations (ICLR),
+  Workshop Track}, 2017.
+
+\bibitem[{Ben Mansour} \& Meriaux(2026){Ben Mansour} and
+  Meriaux]{benmansour2026}
+Yassin {Ben Mansour} and Edwin Meriaux.
+\newblock {On Learning Optimal Corners in Orthogonal Partially Observable
+  Cooperative Guard Art Galleries}.
+\newblock arXiv:2610.06777, 2026.
+
+\bibitem[Bradley \& Terry(1952)Bradley and Terry]{bradleyterry1952}
+Ralph~Allan Bradley and Milton~E. Terry.
+\newblock {Rank Analysis of Incomplete Block Designs: I. The Method of Paired
+  Comparisons}.
+\newblock \emph{Biometrika}, 39\penalty0 (3/4):\penalty0 324--345, 1952.
+\newblock \doi{10.2307/2334029}.
+
+\bibitem[Chen et~al.(2020)Chen, Dai, Li, Gao, and Song]{chen2020stop}
+Xinshi Chen, Hanjun Dai, Yu~Li, Xin Gao, and Le~Song.
+\newblock {Learning to Stop While Learning to Predict}.
+\newblock In \emph{Proceedings of the 37th International Conference on Machine
+  Learning (ICML)}, volume 119 of \emph{Proceedings of Machine Learning
+  Research}, pp.\  1520--1530, 2020.
+
+\bibitem[Chen et~al.(2021)Chen, Tsukada, and Esaki]{chen2021}
+Yichuan Chen, Manabu Tsukada, and Hiroshi Esaki.
+\newblock {Reinforcement Learning Based Optimal Camera Placement for Depth
+  Observation of Indoor Scenes}.
+\newblock In \emph{2021 IEEE International Conference on Networking, Sensing
+  and Control (ICNSC)}, pp.\  1--6. IEEE, 2021.
+\newblock \doi{10.1109/icnsc52481.2021.9702214}.
+
+\bibitem[Christiano et~al.(2017)Christiano, Leike, Brown, Martic, Legg, and
+  Amodei]{christiano2017}
+Paul Christiano, Jan Leike, Tom~B. Brown, Miljan Martic, Shane Legg, and Dario
+  Amodei.
+\newblock {Deep reinforcement learning from human preferences}.
+\newblock In \emph{Advances in Neural Information Processing Systems 30
+  (NeurIPS)}, pp.\  4299--4307, 2017.
+
+\bibitem[Chvátal(1975)]{chvatal1975}
+Václav Chvátal.
+\newblock {A combinatorial theorem in plane geometry}.
+\newblock \emph{Journal of Combinatorial Theory, Series B}, 18\penalty0
+  (1):\penalty0 39--41, 1975.
+\newblock \doi{10.1016/0095-8956(75)90061-1}.
+
+\bibitem[Couto et~al.(2009)Couto, de~Rezende, and de~Souza]{couto2009}
+Marcelo~C. Couto, Pedro~J. de~Rezende, and Cid~C. de~Souza.
+\newblock {An IP solution to the art gallery problem}.
+\newblock In \emph{Proceedings of the twenty-fifth annual symposium on
+  Computational geometry}, pp.\  88--89. ACM, 2009.
+\newblock \doi{10.1145/1542362.1542378}.
+
+\bibitem[Couto et~al.(2011)Couto, de~Rezende, and de~Souza]{couto2011}
+Marcelo~C. Couto, Pedro~J. de~Rezende, and Cid~C. de~Souza.
+\newblock {An exact algorithm for minimizing vertex guards on art galleries}.
+\newblock \emph{International Transactions in Operational Research},
+  18\penalty0 (4):\penalty0 425--448, 2011.
+\newblock \doi{10.1111/j.1475-3995.2011.00804.x}.
+
+\bibitem[Deudon et~al.(2018)Deudon, Cournut, Lacoste, Adulyasak, and
+  Rousseau]{deudon2018}
+Michel Deudon, Pierre Cournut, Alexandre Lacoste, Yossiri Adulyasak, and
+  Louis-Martin Rousseau.
+\newblock Learning heuristics for the {TSP} by policy gradient.
+\newblock In \emph{Integration of Constraint Programming, Artificial
+  Intelligence, and Operations Research (CPAIOR)}, volume 10848 of
+  \emph{Lecture Notes in Computer Science}, pp.\  170--181. Springer, 2018.
+
+\bibitem[Eder et~al.(2020)Eder, Held, Jasonarson, Mayer, and
+  Palfrader]{eder2020}
+Günther Eder, Martin Held, Steinþór Jasonarson, Philipp Mayer, and Peter
+  Palfrader.
+\newblock {Salzburg Database of Polygonal Data: Polygons and Their Generators}.
+\newblock \emph{Data in Brief}, 31:\penalty0 105984, 2020.
+\newblock \doi{10.1016/j.dib.2020.105984}.
+
+\bibitem[Eidenbenz et~al.(2001)Eidenbenz, Stamm, and Widmayer]{eidenbenz2001}
+S.~Eidenbenz, C.~Stamm, and P.~Widmayer.
+\newblock {Inapproximability Results for Guarding Polygons and Terrains}.
+\newblock \emph{Algorithmica}, 31\penalty0 (1):\penalty0 79--113, 2001.
+\newblock \doi{10.1007/s00453-001-0040-8}.
+
+\bibitem[Elbassioni(2025)]{elbassioni2025}
+Khaled Elbassioni.
+\newblock {A Deterministic Bicriteria Approximation Algorithm for the Art
+  Gallery Problem}.
+\newblock arXiv:2512.23297, 2025.
+
+\bibitem[Fisk(1978)]{fisk1978}
+Steve Fisk.
+\newblock {A short proof of Chvátal's Watchman Theorem}.
+\newblock \emph{Journal of Combinatorial Theory, Series B}, 24\penalty0
+  (3):\penalty0 374, 1978.
+\newblock \doi{10.1016/0095-8956(78)90059-x}.
+
+\bibitem[Gleixner et~al.(2021)Gleixner, Hendel, Gamrath, Achterberg, Bastubbe,
+  Berthold, Christophel, Jarck, Koch, Linderoth, Lübbecke, Mittelmann, Ozyurt,
+  Ralphs, Salvagnin, and Shinano]{miplib2017}
+Ambros Gleixner, Gregor Hendel, Gerald Gamrath, Tobias Achterberg, Michael
+  Bastubbe, Timo Berthold, Philipp Christophel, Kati Jarck, Thorsten Koch, Jeff
+  Linderoth, Marco Lübbecke, Hans~D. Mittelmann, Derya Ozyurt, Ted~K. Ralphs,
+  Domenico Salvagnin, and Yuji Shinano.
+\newblock {MIPLIB 2017: data-driven compilation of the 6th mixed-integer
+  programming library}.
+\newblock \emph{Mathematical Programming Computation}, 13\penalty0
+  (3):\penalty0 443--490, 2021.
+\newblock \doi{10.1007/s12532-020-00194-3}.
+
+\bibitem[Guibas et~al.(1987)Guibas, Hershberger, Leven, Sharir, and
+  Tarjan]{guibas1987}
+Leonidas Guibas, John Hershberger, Daniel Leven, Micha Sharir, and Robert~E.
+  Tarjan.
+\newblock Linear-time algorithms for visibility and shortest path problems
+  inside triangulated simple polygons.
+\newblock \emph{Algorithmica}, 2\penalty0 (1--4):\penalty0 209--233, 1987.
+\newblock \doi{10.1007/BF01840360}.
+
+\bibitem[Hewitt \& Liang(2019)Hewitt and Liang]{hewitt2019}
+John Hewitt and Percy Liang.
+\newblock Designing and interpreting probes with control tasks.
+\newblock In \emph{Proceedings of the 2019 Conference on Empirical Methods in
+  Natural Language Processing and the 9th International Joint Conference on
+  Natural Language Processing (EMNLP-IJCNLP)}, pp.\  2733--2743, 2019.
+
+\bibitem[Hoffmann et~al.(1991)Hoffmann, Kaufmann, and Kriegel]{hoffmann1991}
+F.~Hoffmann, M.~Kaufmann, and K.~Kriegel.
+\newblock {The art gallery theorem for polygons with holes}.
+\newblock In \emph{Proceedings of the 32nd Annual Symposium on Foundations of
+  Computer Science (FOCS)}, pp.\  39--48. IEEE Comput. Soc. Press, 1991.
+\newblock \doi{10.1109/sfcs.1991.185346}.
+
+\bibitem[Joshi et~al.(2022)Joshi, Cappart, Rousseau, and Laurent]{joshi2022}
+Chaitanya~K. Joshi, Quentin Cappart, Louis-Martin Rousseau, and Thomas Laurent.
+\newblock {Learning the travelling salesperson problem requires rethinking
+  generalization}.
+\newblock \emph{Constraints}, 27\penalty0 (1-2):\penalty0 70--98, 2022.
+\newblock \doi{10.1007/s10601-022-09327-y}.
+
+\bibitem[Kaba et~al.(2016)Kaba, Uzunbas, and Lim]{kaba2016}
+Mustafa~Devrim Kaba, Mustafa~Gokhan Uzunbas, and Ser~Nam Lim.
+\newblock A reinforcement learning approach to the view planning problem, 2016.
+\newblock arXiv:1610.06204.
+
+\bibitem[Khalil et~al.(2017)Khalil, Dai, Zhang, Dilkina, and Song]{khalil2017}
+Elias~B. Khalil, Hanjun Dai, Yuyu Zhang, Bistra Dilkina, and Le~Song.
+\newblock {Learning Combinatorial Optimization Algorithms over Graphs}.
+\newblock In \emph{Advances in Neural Information Processing Systems 30
+  (NeurIPS)}, pp.\  6348--6358, 2017.
+
+\bibitem[Kool et~al.(2019)Kool, van Hoof, and Welling]{kool2019}
+Wouter Kool, Herke van Hoof, and Max Welling.
+\newblock {Attention, Learn to Solve Routing Problems!}
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2019.
+
+\bibitem[Kröller et~al.(2012)Kröller, Baumgartner, Fekete, and
+  Schmidt]{kroller2012}
+Alexander Kröller, Tobias Baumgartner, Sándor~P. Fekete, and Christiane
+  Schmidt.
+\newblock {Exact solutions and bounds for general art gallery problems}.
+\newblock \emph{ACM Journal of Experimental Algorithmics}, 17, 2012.
+\newblock \doi{10.1145/2133803.2184449}.
+
+\bibitem[Kröller et~al.(2013)Kröller, Moeini, and Schmidt]{kroller2013}
+Alexander Kröller, Mahdi Moeini, and Christiane Schmidt.
+\newblock {A Novel Efficient Approach for Solving the Art Gallery Problem}.
+\newblock In \emph{WALCOM: Algorithms and Computation, LNCS 7748}, pp.\  5--16.
+  Springer Berlin Heidelberg, 2013.
+\newblock \doi{10.1007/978-3-642-36065-7_3}.
+
+\bibitem[Kwon et~al.(2020)Kwon, Choo, Kim, Yoon, Gwon, and Min]{kwon2020}
+Yeong-Dae Kwon, Jinho Choo, Byoungjip Kim, Iljoo Yoon, Youngjune Gwon, and
+  Seungjai Min.
+\newblock {POMO: Policy Optimization with Multiple Optima for Reinforcement
+  Learning}.
+\newblock In \emph{Advances in Neural Information Processing Systems 33
+  (NeurIPS)}, pp.\  21188--21198, 2020.
+
+\bibitem[Lee \& Lin(1986)Lee and Lin]{leelin1986}
+Der-Tsai Lee and Arthur~K. Lin.
+\newblock {Computational complexity of art gallery problems}.
+\newblock \emph{IEEE Transactions on Information Theory}, 32\penalty0
+  (2):\penalty0 276--282, 1986.
+\newblock \doi{10.1109/tit.1986.1057165}.
+
+\bibitem[Liao et~al.(2025)Liao, Chang, and Li]{liao2025}
+Yuan‐Hsun Liao, Po-Chun Chang, and Hsiao-Hui Li.
+\newblock {Reinforcement Learning for Optimize Coverage in Art Gallery Problem
+  Using Q-Learning Based in Grid World}.
+\newblock \emph{IEEE Access}, 13:\penalty0 52711--52724, 2025.
+\newblock \doi{10.1109/access.2025.3553036}.
+
+\bibitem[Meijer \& Miltzow(2022)Meijer and Miltzow]{meijer2022}
+Lucas Meijer and Tillmann Miltzow.
+\newblock {Sometimes Two Irrational Guards are Needed}.
+\newblock arXiv:2212.01211, 2022.
+
+\bibitem[Nemhauser et~al.(1978)Nemhauser, Wolsey, and Fisher]{nemhauser1978}
+George~L. Nemhauser, Laurence~A. Wolsey, and Marshall~L. Fisher.
+\newblock An analysis of approximations for maximizing submodular set
+  functions---{I}.
+\newblock \emph{Mathematical Programming}, 14\penalty0 (1):\penalty0 265--294,
+  1978.
+
+\bibitem[Pan et~al.(2025)Pan, Lin, Luo, Zhu, Dai, Sun, and Yuan]{pan2025}
+Mingjun Pan, Guanquan Lin, You-Wei Luo, Bin Zhu, Zhien Dai, Lijun Sun, and Chun
+  Yuan.
+\newblock {Preference Optimization for Combinatorial Optimization Problems}.
+\newblock In \emph{Proceedings of the 42nd International Conference on Machine
+  Learning (ICML)}, 2025.
+
+\bibitem[Rafailov et~al.(2023)Rafailov, Sharma, Mitchell, Ermon, Manning, and
+  Finn]{rafailov2023}
+Rafael Rafailov, Archit Sharma, Eric Mitchell, Stefano Ermon, Christopher~D.
+  Manning, and Chelsea Finn.
+\newblock {Direct Preference Optimization: Your Language Model is Secretly a
+  Reward Model}.
+\newblock In \emph{Advances in Neural Information Processing Systems 36
+  (NeurIPS)}, 2023.
+
+\bibitem[Reinelt(1991)]{reinelt1991}
+Gerhard Reinelt.
+\newblock {TSPLIB—A Traveling Salesman Problem Library}.
+\newblock \emph{ORSA Journal on Computing}, 3\penalty0 (4):\penalty0 376--384,
+  1991.
+\newblock \doi{10.1287/ijoc.3.4.376}.
+
+\bibitem[Ross et~al.(2011)Ross, Gordon, and Bagnell]{ross2011}
+St{\'e}phane Ross, Geoffrey~J. Gordon, and J.~Andrew Bagnell.
+\newblock A reduction of imitation learning and structured prediction to
+  no-regret online learning.
+\newblock In \emph{Proceedings of the 14th International Conference on
+  Artificial Intelligence and Statistics (AISTATS)}, volume~15 of
+  \emph{Proceedings of Machine Learning Research}, pp.\  627--635, 2011.
+
+\bibitem[Terhar \& Icking(2021)Terhar and Icking]{terhar2021}
+Fynn Terhar and Christian Icking.
+\newblock {The Sectional Art Gallery and an Evolutionary Algorithm for
+  Approaching Its Minimum Point Guard Problem}.
+\newblock In \emph{2021 IEEE Congress on Evolutionary Computation (CEC)}, pp.\
+  1390--1397. IEEE, 2021.
+\newblock \doi{10.1109/cec45853.2021.9504843}.
+
+\bibitem[{The CGAL Project}(2024)]{cgal2024}
+{The CGAL Project}.
+\newblock {CGAL} user and reference manual.
+\newblock \url{https://doc.cgal.org/5.6/Manual/packages.html}, 2024.
+
+\bibitem[Tozoni et~al.(2013)Tozoni, de~Rezende, and de~Souza]{tozoni2013}
+Davi~C. Tozoni, Pedro~J. de~Rezende, and Cid~C. de~Souza.
+\newblock {The Quest for Optimal Solutions for the Art Gallery Problem: A
+  Practical Iterative Algorithm}.
+\newblock In \emph{Experimental Algorithms (SEA 2013), LNCS 7933}, pp.\
+  320--336. Springer Berlin Heidelberg, 2013.
+\newblock \doi{10.1007/978-3-642-38527-8_29}.
+
+\bibitem[Tozoni et~al.(2016)Tozoni, de~Rezende, and de~Souza]{tozoni2016}
+Davi~C. Tozoni, Pedro~J. de~Rezende, and Cid~C. de~Souza.
+\newblock {Algorithm 966: A Practical Iterative Algorithm for the Art Gallery
+  Problem Using Integer Linear Programming}.
+\newblock \emph{ACM Transactions on Mathematical Software}, 43\penalty0
+  (2):\penalty0 1--27, 2016.
+\newblock \doi{10.1145/2890491}.
+
+\bibitem[Tsipouridis et~al.(2026)Tsipouridis, Dimitriou, Martinopoulou,
+  Karakostas, and Tzovaras]{tsipouridis2026}
+Grigorios Tsipouridis, Nikolaos Dimitriou, Efstathia Martinopoulou, Iason
+  Karakostas, and Dimitrios Tzovaras.
+\newblock {Optimal Camera Placement for Dynamic Scenes via Reinforcement
+  Learning in Virtual Environments}.
+\newblock In \emph{Proceedings of the 21st International Conference on Computer
+  Vision Theory and Applications}, pp.\  427--434. SCITEPRESS - Science and
+  Technology Publications, 2026.
+\newblock \doi{10.5220/0014313700004084}.
+
+\bibitem[Vaswani et~al.(2017)Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez,
+  Kaiser, and Polosukhin]{vaswani2017}
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones,
+  Aidan~N. Gomez, {\L}ukasz Kaiser, and Illia Polosukhin.
+\newblock {Attention Is All You Need}.
+\newblock In \emph{Advances in Neural Information Processing Systems 30
+  (NeurIPS)}, pp.\  5998--6008, 2017.
+
+\bibitem[Vinyals et~al.(2015)Vinyals, Fortunato, and Jaitly]{vinyals2015}
+Oriol Vinyals, Meire Fortunato, and Navdeep Jaitly.
+\newblock {Pointer Networks}.
+\newblock In \emph{Advances in Neural Information Processing Systems 28
+  (NeurIPS)}, pp.\  2692--2700, 2015.
+
+\bibitem[Williams(1992)]{williams1992}
+Ronald~J. Williams.
+\newblock {Simple statistical gradient-following algorithms for connectionist
+  reinforcement learning}.
+\newblock \emph{Machine Learning}, 8\penalty0 (3-4):\penalty0 229--256, 1992.
+\newblock \doi{10.1007/bf00992696}.
+
+\bibitem[Wirth et~al.(2017)Wirth, Akrour, Neumann, and Fürnkranz]{wirth2017}
+Christian Wirth, Riad Akrour, Gerhard Neumann, and Johannes Fürnkranz.
+\newblock {A survey of preference-based reinforcement learning methods}.
+\newblock \emph{Journal of Machine Learning Research}, 18\penalty0
+  (136):\penalty0 1--46, 2017.
+
+\end{thebibliography}

@@ -1,0 +1,18 @@
+model,own,rm,vs99,vs99rm,vs100,vs100rm,own_cov,note
+zero-shot (main),75.0,65.0,115.0,75.0,363.0,83,0.976,
+hole-family fine-tuned (Tvrdja never seen),83.0,66.0,74.0,61.0,317.0,73,0.992,
+Tvrdja instance fine-tune seed 1234 (best by instance reward),94.0,72.0,65.0,62.0,374.0,80,0.999,
+Tvrdja instance fine-tune seed 11 (best by instance reward),95.0,69.0,77.0,64.0,384.0,80,0.996,
+Tvrdja instance fine-tune seed 22 (best by instance reward),95.0,72.0,80.0,67.0,339.0,77,0.997,
+random ordering,,,176.0,81.0,395.0,83,,
+hop-FPS,,,119.0,92.0,392.0,95,,
+greedy with visibility,,,47.0,47.0,109.0,74,,
+"tabular Q-learning on 5 m grid, seed 1234 (reconstruction)",150.0,68.0,,68.0,,73,0.991,full coverage unreachable on grid: 0.9964
+"tabular Q-learning on 5 m grid, seed 11 (reconstruction)",150.0,67.0,,68.0,,71,0.99,full coverage unreachable on grid: 0.9969
+"tabular Q-learning on 5 m grid, seed 22 (reconstruction)",150.0,66.0,,66.0,,69,0.991,full coverage unreachable on grid: 0.9975
+"tabular Q-learning on 8 m grid, seed 1234 (reconstruction)",136.0,72.0,,75.0,,77,0.988,full coverage unreachable on grid: 0.9929
+"tabular Q-learning on 8 m grid, seed 11 (reconstruction)",134.0,66.0,,67.0,,71,0.989,full coverage unreachable on grid: 0.9941
+"tabular Q-learning on 8 m grid, seed 22 (reconstruction)",149.0,70.0,,71.0,,71,0.99,full coverage unreachable on grid: 0.9948
+exact ILP on zero-shot policy proposals,,,,,,53,,
+vertex ILP,,,,,,54,,
+AGSol optimum,,,,,,49,,

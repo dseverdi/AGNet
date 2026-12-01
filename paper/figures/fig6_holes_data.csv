@@ -1,0 +1,93 @@
+set,method,seed,quantity,value,unit,n,source_file,source_column
+gB,zero-shot policy,1234,cut99_removal,1.2093235653398855,mean k/opt_pg,52,stage5_s1_pghops_seed1234_agp2013_gB.csv,policy_vs99rm_k
+gB,zero-shot policy,1234,cut100_removal,1.769198855120575,mean k/opt_pg,52,stage5_s1_pghops_seed1234_agp2013_gB.csv,policy_vs100rm_k
+gB,zero-shot policy,1234,own_stop,1.6522431780175313,mean k/opt_pg,52,stage5_s1_pghops_seed1234_agp2013_gB.csv,policy_own_k
+gB,zero-shot policy,1234,own_stop_pass_rate,84.61538461538461,% of polygons with exact coverage >= 0.99,52,stage5_s1_pghops_seed1234_agp2013_gB.csv,policy_own_cov
+gB,zero-shot policy,1234,own_stop_coverage,99.29228461538463,mean exact coverage (%),52,stage5_s1_pghops_seed1234_agp2013_gB.csv,policy_own_cov
+gB,random order,1234,cut99_removal,1.6641270757952997,mean k/opt_pg,52,stage5_s1_pghops_seed1234_agp2013_gB.csv,random_vs99rm_k
+gB,random order,1234,cut100_removal,1.8042904684491445,mean k/opt_pg,52,stage5_s1_pghops_seed1234_agp2013_gB.csv,random_vs100rm_k
+gB,greedy with visibility,1234,cut99_removal,0.8476091263791923,mean k/opt_pg,52,stage5_s1_pghops_seed1234_agp2013_gB.csv,wgreedy_vs99rm_k
+gB,greedy with visibility,1234,cut100_removal,1.577457665635124,mean k/opt_pg,52,stage5_s1_pghops_seed1234_agp2013_gB.csv,wgreedy_vs100rm_k
+gB,fine-tuned policy,1234,cut99_removal,1.1622326612421872,mean k/opt_pg,52,stage5_holes_ft_seed1234_agp2013_gB.csv,policy_vs99rm_k
+gB,fine-tuned policy,1234,cut100_removal,1.7417955029945786,mean k/opt_pg,52,stage5_holes_ft_seed1234_agp2013_gB.csv,policy_vs100rm_k
+gB,fine-tuned policy,1234,own_stop,1.9019238639407494,mean k/opt_pg,52,stage5_holes_ft_seed1234_agp2013_gB.csv,policy_own_k
+gB,fine-tuned policy,1234,own_stop_pass_rate,86.53846153846155,% of polygons with exact coverage >= 0.99,52,stage5_holes_ft_seed1234_agp2013_gB.csv,policy_own_cov
+gB,fine-tuned policy,1234,own_stop_coverage,99.48326346153846,mean exact coverage (%),52,stage5_holes_ft_seed1234_agp2013_gB.csv,policy_own_cov
+gB,fine-tuned policy,11,cut99_removal,1.1455626919984565,mean k/opt_pg,52,stage5_holes_ft_seed11_agp2013_gB.csv,policy_vs99rm_k
+gB,fine-tuned policy,11,cut100_removal,1.7079512239749255,mean k/opt_pg,52,stage5_holes_ft_seed11_agp2013_gB.csv,policy_vs100rm_k
+gB,fine-tuned policy,11,own_stop,1.598805475329498,mean k/opt_pg,52,stage5_holes_ft_seed11_agp2013_gB.csv,policy_own_k
+gB,fine-tuned policy,11,own_stop_pass_rate,76.92307692307693,% of polygons with exact coverage >= 0.99,52,stage5_holes_ft_seed11_agp2013_gB.csv,policy_own_cov
+gB,fine-tuned policy,11,own_stop_coverage,99.32641153846153,mean exact coverage (%),52,stage5_holes_ft_seed11_agp2013_gB.csv,policy_own_cov
+gB,fine-tuned policy,22,cut99_removal,1.135948381427288,mean k/opt_pg,52,stage5_holes_ft_seed22_agp2013_gB.csv,policy_vs99rm_k
+gB,fine-tuned policy,22,cut100_removal,1.7415909390756623,mean k/opt_pg,52,stage5_holes_ft_seed22_agp2013_gB.csv,policy_vs100rm_k
+gB,fine-tuned policy,22,own_stop,1.6531627392924848,mean k/opt_pg,52,stage5_holes_ft_seed22_agp2013_gB.csv,policy_own_k
+gB,fine-tuned policy,22,own_stop_pass_rate,92.3076923076923,% of polygons with exact coverage >= 0.99,52,stage5_holes_ft_seed22_agp2013_gB.csv,policy_own_cov
+gB,fine-tuned policy,22,own_stop_coverage,99.44467692307691,mean exact coverage (%),52,stage5_holes_ft_seed22_agp2013_gB.csv,policy_own_cov
+gD-ortho,zero-shot policy,1234,cut99_removal,1.3406055425689285,mean k/opt_pg,55,stage5_s1_pghops_seed1234_agp2013_gDortho.csv,policy_vs99rm_k
+gD-ortho,zero-shot policy,1234,cut100_removal,1.7738849425578476,mean k/opt_pg,55,stage5_s1_pghops_seed1234_agp2013_gDortho.csv,policy_vs100rm_k
+gD-ortho,zero-shot policy,1234,own_stop,1.5933941834401868,mean k/opt_pg,55,stage5_s1_pghops_seed1234_agp2013_gDortho.csv,policy_own_k
+gD-ortho,zero-shot policy,1234,own_stop_pass_rate,65.45454545454545,% of polygons with exact coverage >= 0.99,55,stage5_s1_pghops_seed1234_agp2013_gDortho.csv,policy_own_cov
+gD-ortho,zero-shot policy,1234,own_stop_coverage,98.6274309090909,mean exact coverage (%),55,stage5_s1_pghops_seed1234_agp2013_gDortho.csv,policy_own_cov
+gD-ortho,random order,1234,cut99_removal,1.664698420623928,mean k/opt_pg,55,stage5_s1_pghops_seed1234_agp2013_gDortho.csv,random_vs99rm_k
+gD-ortho,random order,1234,cut100_removal,1.7635579142664044,mean k/opt_pg,55,stage5_s1_pghops_seed1234_agp2013_gDortho.csv,random_vs100rm_k
+gD-ortho,greedy with visibility,1234,cut99_removal,0.9319975039713397,mean k/opt_pg,55,stage5_s1_pghops_seed1234_agp2013_gDortho.csv,wgreedy_vs99rm_k
+gD-ortho,greedy with visibility,1234,cut100_removal,1.5429571972822727,mean k/opt_pg,55,stage5_s1_pghops_seed1234_agp2013_gDortho.csv,wgreedy_vs100rm_k
+gD-ortho,fine-tuned policy,1234,cut99_removal,1.2518102053188003,mean k/opt_pg,55,stage5_holes_ft_seed1234_agp2013_gDortho.csv,policy_vs99rm_k
+gD-ortho,fine-tuned policy,1234,cut100_removal,1.7192327007095327,mean k/opt_pg,55,stage5_holes_ft_seed1234_agp2013_gDortho.csv,policy_vs100rm_k
+gD-ortho,fine-tuned policy,1234,own_stop,2.1225696570508488,mean k/opt_pg,55,stage5_holes_ft_seed1234_agp2013_gDortho.csv,policy_own_k
+gD-ortho,fine-tuned policy,1234,own_stop_pass_rate,87.27272727272727,% of polygons with exact coverage >= 0.99,55,stage5_holes_ft_seed1234_agp2013_gDortho.csv,policy_own_cov
+gD-ortho,fine-tuned policy,1234,own_stop_coverage,99.50488181818183,mean exact coverage (%),55,stage5_holes_ft_seed1234_agp2013_gDortho.csv,policy_own_cov
+gD-ortho,fine-tuned policy,11,cut99_removal,1.1746607119703736,mean k/opt_pg,55,stage5_holes_ft_seed11_agp2013_gDortho.csv,policy_vs99rm_k
+gD-ortho,fine-tuned policy,11,cut100_removal,1.6811369846195123,mean k/opt_pg,55,stage5_holes_ft_seed11_agp2013_gDortho.csv,policy_vs100rm_k
+gD-ortho,fine-tuned policy,11,own_stop,1.8479163274726187,mean k/opt_pg,55,stage5_holes_ft_seed11_agp2013_gDortho.csv,policy_own_k
+gD-ortho,fine-tuned policy,11,own_stop_pass_rate,87.27272727272727,% of polygons with exact coverage >= 0.99,55,stage5_holes_ft_seed11_agp2013_gDortho.csv,policy_own_cov
+gD-ortho,fine-tuned policy,11,own_stop_coverage,99.5170290909091,mean exact coverage (%),55,stage5_holes_ft_seed11_agp2013_gDortho.csv,policy_own_cov
+gD-ortho,fine-tuned policy,22,cut99_removal,1.2216015457872795,mean k/opt_pg,55,stage5_holes_ft_seed22_agp2013_gDortho.csv,policy_vs99rm_k
+gD-ortho,fine-tuned policy,22,cut100_removal,1.7653648055797486,mean k/opt_pg,55,stage5_holes_ft_seed22_agp2013_gDortho.csv,policy_vs100rm_k
+gD-ortho,fine-tuned policy,22,own_stop,1.9323806485165627,mean k/opt_pg,55,stage5_holes_ft_seed22_agp2013_gDortho.csv,policy_own_k
+gD-ortho,fine-tuned policy,22,own_stop_pass_rate,90.9090909090909,% of polygons with exact coverage >= 0.99,55,stage5_holes_ft_seed22_agp2013_gDortho.csv,policy_own_cov
+gD-ortho,fine-tuned policy,22,own_stop_coverage,99.53240545454547,mean exact coverage (%),55,stage5_holes_ft_seed22_agp2013_gDortho.csv,policy_own_cov
+gD-simple,zero-shot policy,1234,cut99_removal,1.2185429124043128,mean k/opt_pg,56,stage5_s1_pghops_seed1234_all_agp2013_gDsimple.csv,policy_vs99rm_k
+gD-simple,zero-shot policy,1234,cut100_removal,1.7449483611168248,mean k/opt_pg,56,stage5_s1_pghops_seed1234_all_agp2013_gDsimple.csv,policy_vs100rm_k
+gD-simple,zero-shot policy,1234,own_stop,1.7657952267981198,mean k/opt_pg,56,stage5_s1_pghops_seed1234_all_agp2013_gDsimple.csv,policy_own_k
+gD-simple,zero-shot policy,1234,own_stop_pass_rate,91.07142857142857,% of polygons with exact coverage >= 0.99,56,stage5_s1_pghops_seed1234_all_agp2013_gDsimple.csv,policy_own_cov
+gD-simple,zero-shot policy,1234,own_stop_coverage,99.42929821428572,mean exact coverage (%),56,stage5_s1_pghops_seed1234_all_agp2013_gDsimple.csv,policy_own_cov
+gD-simple,random order,1234,cut99_removal,1.620074663799878,mean k/opt_pg,56,stage5_s1_pghops_seed1234_all_agp2013_gDsimple.csv,random_vs99rm_k
+gD-simple,random order,1234,cut100_removal,1.7637810424403928,mean k/opt_pg,56,stage5_s1_pghops_seed1234_all_agp2013_gDsimple.csv,random_vs100rm_k
+gD-simple,greedy with visibility,1234,cut99_removal,0.8344268384714558,mean k/opt_pg,56,stage5_s1_pghops_seed1234_all_agp2013_gDsimple.csv,wgreedy_vs99rm_k
+gD-simple,greedy with visibility,1234,cut100_removal,1.5852156090766163,mean k/opt_pg,56,stage5_s1_pghops_seed1234_all_agp2013_gDsimple.csv,wgreedy_vs100rm_k
+gD-simple,fine-tuned policy,1234,cut99_removal,1.147049955313538,mean k/opt_pg,56,stage5_holes_ft_seed1234_all_agp2013_gDsimple.csv,policy_vs99rm_k
+gD-simple,fine-tuned policy,1234,cut100_removal,1.7244093769312248,mean k/opt_pg,56,stage5_holes_ft_seed1234_all_agp2013_gDsimple.csv,policy_vs100rm_k
+gD-simple,fine-tuned policy,1234,own_stop,2.1426811178199054,mean k/opt_pg,56,stage5_holes_ft_seed1234_all_agp2013_gDsimple.csv,policy_own_k
+gD-simple,fine-tuned policy,1234,own_stop_pass_rate,100.0,% of polygons with exact coverage >= 0.99,56,stage5_holes_ft_seed1234_all_agp2013_gDsimple.csv,policy_own_cov
+gD-simple,fine-tuned policy,1234,own_stop_coverage,99.77199642857143,mean exact coverage (%),56,stage5_holes_ft_seed1234_all_agp2013_gDsimple.csv,policy_own_cov
+gD-simple,fine-tuned policy,11,cut99_removal,1.0996965482318906,mean k/opt_pg,56,stage5_holes_ft_seed11_all_agp2013_gDsimple.csv,policy_vs99rm_k
+gD-simple,fine-tuned policy,11,cut100_removal,1.7204077432114684,mean k/opt_pg,56,stage5_holes_ft_seed11_all_agp2013_gDsimple.csv,policy_vs100rm_k
+gD-simple,fine-tuned policy,11,own_stop,1.7437692022282927,mean k/opt_pg,56,stage5_holes_ft_seed11_all_agp2013_gDsimple.csv,policy_own_k
+gD-simple,fine-tuned policy,11,own_stop_pass_rate,92.85714285714286,% of polygons with exact coverage >= 0.99,56,stage5_holes_ft_seed11_all_agp2013_gDsimple.csv,policy_own_cov
+gD-simple,fine-tuned policy,11,own_stop_coverage,99.51354464285714,mean exact coverage (%),56,stage5_holes_ft_seed11_all_agp2013_gDsimple.csv,policy_own_cov
+gD-simple,fine-tuned policy,22,cut99_removal,1.1397885270938004,mean k/opt_pg,56,stage5_holes_ft_seed22_all_agp2013_gDsimple.csv,policy_vs99rm_k
+gD-simple,fine-tuned policy,22,cut100_removal,1.7750580581804765,mean k/opt_pg,56,stage5_holes_ft_seed22_all_agp2013_gDsimple.csv,policy_vs100rm_k
+gD-simple,fine-tuned policy,22,own_stop,1.8274762794274089,mean k/opt_pg,56,stage5_holes_ft_seed22_all_agp2013_gDsimple.csv,policy_own_k
+gD-simple,fine-tuned policy,22,own_stop_pass_rate,100.0,% of polygons with exact coverage >= 0.99,56,stage5_holes_ft_seed22_all_agp2013_gDsimple.csv,policy_own_cov
+gD-simple,fine-tuned policy,22,own_stop_coverage,99.61627678571429,mean exact coverage (%),56,stage5_holes_ft_seed22_all_agp2013_gDsimple.csv,policy_own_cov
+Tvrđa,zero-shot policy,1234,cut99_removal,75.0,guards,1,stage5_s1_pghops_seed1234_tvrdja_s4.csv,policy_vs99rm_k
+Tvrđa,zero-shot policy,1234,cut100_removal,83.0,guards,1,stage5_s1_pghops_seed1234_tvrdja_s4.csv,policy_vs100rm_k
+Tvrđa,zero-shot policy,1234,own_stop,75.0,guards,1,stage5_s1_pghops_seed1234_tvrdja_s4.csv,policy_own_k
+Tvrđa,zero-shot policy,1234,own_stop_coverage,97.6293,mean exact coverage (%),1,stage5_s1_pghops_seed1234_tvrdja_s4.csv,policy_own_cov
+Tvrđa,random order,1234,cut99_removal,81.0,guards,1,stage5_s1_pghops_seed1234_tvrdja_s4.csv,random_vs99rm_k
+Tvrđa,random order,1234,cut100_removal,83.0,guards,1,stage5_s1_pghops_seed1234_tvrdja_s4.csv,random_vs100rm_k
+Tvrđa,greedy with visibility,1234,cut99_removal,47.0,guards,1,stage5_s1_pghops_seed1234_tvrdja_s4.csv,wgreedy_vs99rm_k
+Tvrđa,greedy with visibility,1234,cut100_removal,74.0,guards,1,stage5_s1_pghops_seed1234_tvrdja_s4.csv,wgreedy_vs100rm_k
+Tvrđa,fine-tuned policy,1234,cut99_removal,61.0,guards,1,stage5_holes_ft_seed1234_tvrdja_s4.csv,policy_vs99rm_k
+Tvrđa,fine-tuned policy,1234,cut100_removal,73.0,guards,1,stage5_holes_ft_seed1234_tvrdja_s4.csv,policy_vs100rm_k
+Tvrđa,fine-tuned policy,1234,own_stop,83.0,guards,1,stage5_holes_ft_seed1234_tvrdja_s4.csv,policy_own_k
+Tvrđa,fine-tuned policy,1234,own_stop_coverage,99.1914,mean exact coverage (%),1,stage5_holes_ft_seed1234_tvrdja_s4.csv,policy_own_cov
+Tvrđa,fine-tuned policy,11,cut99_removal,67.0,guards,1,stage5_holes_ft_seed11_tvrdja_s4.csv,policy_vs99rm_k
+Tvrđa,fine-tuned policy,11,cut100_removal,81.0,guards,1,stage5_holes_ft_seed11_tvrdja_s4.csv,policy_vs100rm_k
+Tvrđa,fine-tuned policy,11,own_stop,72.0,guards,1,stage5_holes_ft_seed11_tvrdja_s4.csv,policy_own_k
+Tvrđa,fine-tuned policy,11,own_stop_coverage,98.5178,mean exact coverage (%),1,stage5_holes_ft_seed11_tvrdja_s4.csv,policy_own_cov
+Tvrđa,fine-tuned policy,22,cut99_removal,57.0,guards,1,stage5_holes_ft_seed22_tvrdja_s4.csv,policy_vs99rm_k
+Tvrđa,fine-tuned policy,22,cut100_removal,83.0,guards,1,stage5_holes_ft_seed22_tvrdja_s4.csv,policy_vs100rm_k
+Tvrđa,fine-tuned policy,22,own_stop,78.0,guards,1,stage5_holes_ft_seed22_tvrdja_s4.csv,policy_own_k
+Tvrđa,fine-tuned policy,22,own_stop_coverage,99.3539,mean exact coverage (%),1,stage5_holes_ft_seed22_tvrdja_s4.csv,policy_own_cov

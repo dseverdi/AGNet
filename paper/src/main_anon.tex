@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage{tmlr}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs,longtable,array,calc}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{natbib}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage{booktabs}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{4}\setcounter{bottomnumber}{3}\setcounter{totalnumber}{6}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}\setlength{\textfloatsep}{14pt plus 2pt minus 4pt}\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\widowpenalty=10000 \clubpenalty=10000
+\renewcommand{\arraystretch}{1.08}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+\urlstyle{same}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{ragged2e,etoolbox}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\newcommand{\fix}[1]{\textcolor{red}{#1}}
+\newif\ifanon \anontrue % \anontrue + \usepackage{tmlr} (no [preprint]) for the double-blind submission: hides acknowledgments
+\author{\name Domagoj \v{S}everdija \email dseverdi@mathos.hr \\
+\addr School of Applied Mathematics and Informatics, University J. J. Strossmayer of Osijek, Croatia
+\AND \name Jurica Maltar \email jmaltar@mathos.hr \\
+\addr School of Applied Mathematics and Informatics, University J. J. Strossmayer of Osijek, Croatia
+\AND \name Juraj Beni\'{c} \email jbenic@mathos.hr \\
+\addr School of Applied Mathematics and Informatics, University J. J. Strossmayer of Osijek, Croatia
+\AND \name Domagoj Matijevi\'{c} \email domagoj@mathos.hr \\
+\addr School of Applied Mathematics and Informatics, University J. J. Strossmayer of Osijek, Croatia}
+\title{Where, but not how many: what a geometry-only policy learns about point-guard placement}
+\begin{document}
+\maketitle
+\begin{abstract}
+The point-guard Art Gallery Problem asks for the fewest points from which an entire polygon is visible. It is NP-hard, yet exact solvers settle it for most benchmark polygons in seconds. We ask instead how much of a good guard placement the shape of the polygon determines on its own. We train a reinforcement-learning policy that sees only the triangulated polygon and the triangles that already hold a guard. We measure its two decisions, namely where the next guard goes and when to stop, against exact optima on a benchmark that we release with paired vertex-guard optima.
+
+The policy learns where guards go. Cut at 99\% coverage by a coverage check, its placement order needs 1.09 times the full-coverage optimum, against 1.56 times for the best hand-crafted ordering. The advantage holds at every coverage target below 100\% that we tested and is lost at full coverage. Retrained with its positions confined to the vertices, the special case of vertex guards, the policy needs 1.01 times the vertex-guard optimum under the same cut. Fine-tuning on polygons with holes improves the placement on an unseen family and on a real map.
+
+The policy learns only roughly when to stop. Its own stop lands short of the 99\% target on a quarter to a third of the polygons. Changing the reward, the training objective or the action space does not repair the stop, whereas giving the policy the covered fraction at a usable scale, under a strict reward target, does so in one run. Hence, the geometry-only state appears to lack a precise coverage signal, not the capacity to use one. Without it, a supervised head on the frozen state needs 44–56\% more guards than the exact 99\% cut to reach the target on 99\% of the polygons. One exact coverage query at inference removes the cost and gives 99\% coverage with 1.05 times the optimum in about 0.3 s per polygon, against 1.25 times for the best hand-crafted ordering.
+\end{abstract}
+\input{body_anon}
+\FloatBarrier
+\ifanon\else
+\subsubsection*{Acknowledgments}
+This work was supported by the project \emph{Advanced Algorithms and Optimization Models Supported by Mathematical Theory -- OptimaAI} (581-UNIOS-54), funded by the National Recovery and Resilience Plan of the Republic of Croatia.
+\fi
+\bibliographystyle{tmlr}
+\bibliography{paper2}
+\end{document}
