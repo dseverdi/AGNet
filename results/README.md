@@ -11,9 +11,10 @@ Per-polygon outputs of the evaluation scripts, named `<script>_<model>_<split>.c
 | `stronger_probe_*` (in `stop_head/`) | the attention head, a larger stop head on the same frozen policy, and both heads with thresholds fixed on the dev split (`stophead_probs.py`, `stophead_calibration.py`); `stronger_probe_prereg.md` is the note written before the run |
 | `frontier_*`, `kcurve_*` | checkpoint and guard-count curves |
 | `open_checks_*` | hand-crafted orderings with a corner placement, exact cut with removal, and the matched optimum (`open_checks.py`) |
+| `per_family_cut99_T366.csv` (in `evaluation/`) | guard ratio at the 99% witness cut per generator family on the 366 test polygons, for the policy (five 400-epoch seeds) and the hand-crafted orderings, computed from the `geo_baselines_*` and `open_checks_*` files |
 | `own_stop_reward_*` | witness coverage of the learned order around the own stop (`own_stop_reward.py`) |
 | `benchmark/` | certified optima, audits, paper-1 reference corrections and appendix tables |
-| `transfer/` | larger polygons and polygons with holes, zero-shot and fine-tuned |
+| `transfer/` | larger polygons and polygons with holes, zero-shot and fine-tuned; `holm_finetune_wilcoxon.csv` holds the nine paired Wilcoxon tests of the fine-tuned against the zero-shot policy (three seeds, three families with holes) with Holm-Bonferroni adjusted p-values |
 | `tvrdja/` | the Tvrđa map polygon and all guard sets; `tvrdja_qlearning_paper_numbers.csv` holds the guard counts of the grid Q-learning agent, the policy and greedy under the same cut and removal |
 | `salzburg/` | out-of-generator check on 400 Salzburg polygons |
 | `positive_control/` | the covered-fraction state under a strict reward target |

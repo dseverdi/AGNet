@@ -1,0 +1,61 @@
+method,family,n,guard_ratio_cut99,source_file
+hop-FPS,rand,294,2.2788,open_checks_corner_T366.csv
+hop-FPS,random,27,2.3207,open_checks_corner_T366.csv
+hop-FPS,randsimple,28,2.0518,open_checks_corner_T366.csv
+hop-FPS,simple,15,1.9916,open_checks_corner_T366.csv
+hop-FPS,min,2,1.998,open_checks_corner_T366.csv
+hop-FPS,all,366,2.2513,open_checks_corner_T366.csv
+hop-FPS at a corner,rand,294,1.5743,open_checks_corner_T366.csv
+hop-FPS at a corner,random,27,1.5593,open_checks_corner_T366.csv
+hop-FPS at a corner,randsimple,28,1.4569,open_checks_corner_T366.csv
+hop-FPS at a corner,simple,15,1.5539,open_checks_corner_T366.csv
+hop-FPS at a corner,min,2,1.0948,open_checks_corner_T366.csv
+hop-FPS at a corner,all,366,1.5607,open_checks_corner_T366.csv
+Euclidean farthest-point,rand,294,2.4033,open_checks_corner_T366.csv
+Euclidean farthest-point,random,27,2.6453,open_checks_corner_T366.csv
+Euclidean farthest-point,randsimple,28,2.3812,open_checks_corner_T366.csv
+Euclidean farthest-point,simple,15,2.5621,open_checks_corner_T366.csv
+Euclidean farthest-point,min,2,2.0464,open_checks_corner_T366.csv
+Euclidean farthest-point,all,366,2.424,open_checks_corner_T366.csv
+Euclidean farthest-point at a corner,rand,294,1.8801,open_checks_corner_T366.csv
+Euclidean farthest-point at a corner,random,27,2.0439,open_checks_corner_T366.csv
+Euclidean farthest-point at a corner,randsimple,28,1.8923,open_checks_corner_T366.csv
+Euclidean farthest-point at a corner,simple,15,1.9545,open_checks_corner_T366.csv
+Euclidean farthest-point at a corner,min,2,1.0948,open_checks_corner_T366.csv
+Euclidean farthest-point at a corner,all,366,1.8918,open_checks_corner_T366.csv
+"policy, 400 epochs, seed 1234",rand,294,1.0166,geo_baselines_s1_pghops_seed1234_e400_test.csv
+"policy, 400 epochs, seed 1234",random,27,1.0856,geo_baselines_s1_pghops_seed1234_e400_test.csv
+"policy, 400 epochs, seed 1234",randsimple,28,1.4252,geo_baselines_s1_pghops_seed1234_e400_test.csv
+"policy, 400 epochs, seed 1234",simple,15,1.3344,geo_baselines_s1_pghops_seed1234_e400_test.csv
+"policy, 400 epochs, seed 1234",min,2,1.3649,geo_baselines_s1_pghops_seed1234_e400_test.csv
+"policy, 400 epochs, seed 1234",all,366,1.0679,geo_baselines_s1_pghops_seed1234_e400_test.csv
+"policy, 400 epochs, seed 11",rand,294,1.0418,geo_baselines_s1_pghops_seed11_e400_test.csv
+"policy, 400 epochs, seed 11",random,27,1.0761,geo_baselines_s1_pghops_seed11_e400_test.csv
+"policy, 400 epochs, seed 11",randsimple,28,1.3454,geo_baselines_s1_pghops_seed11_e400_test.csv
+"policy, 400 epochs, seed 11",simple,15,1.4551,geo_baselines_s1_pghops_seed11_e400_test.csv
+"policy, 400 epochs, seed 11",min,2,1.4133,geo_baselines_s1_pghops_seed11_e400_test.csv
+"policy, 400 epochs, seed 11",all,366,1.0866,geo_baselines_s1_pghops_seed11_e400_test.csv
+"policy, 400 epochs, seed 22",rand,294,1.057,geo_baselines_s1_pghops_seed22_e400_test.csv
+"policy, 400 epochs, seed 22",random,27,1.063,geo_baselines_s1_pghops_seed22_e400_test.csv
+"policy, 400 epochs, seed 22",randsimple,28,1.4231,geo_baselines_s1_pghops_seed22_e400_test.csv
+"policy, 400 epochs, seed 22",simple,15,1.323,geo_baselines_s1_pghops_seed22_e400_test.csv
+"policy, 400 epochs, seed 22",min,2,1.3528,geo_baselines_s1_pghops_seed22_e400_test.csv
+"policy, 400 epochs, seed 22",all,366,1.098,geo_baselines_s1_pghops_seed22_e400_test.csv
+"policy, 400 epochs, seed 33",rand,294,1.0364,geo_baselines_s1_pghops_seed33_e400_test.csv
+"policy, 400 epochs, seed 33",random,27,1.0536,geo_baselines_s1_pghops_seed33_e400_test.csv
+"policy, 400 epochs, seed 33",randsimple,28,1.673,geo_baselines_s1_pghops_seed33_e400_test.csv
+"policy, 400 epochs, seed 33",simple,15,1.6202,geo_baselines_s1_pghops_seed33_e400_test.csv
+"policy, 400 epochs, seed 33",min,2,1.2238,geo_baselines_s1_pghops_seed33_e400_test.csv
+"policy, 400 epochs, seed 33",all,366,1.1113,geo_baselines_s1_pghops_seed33_e400_test.csv
+"policy, 400 epochs, seed 44",rand,294,1.0128,geo_baselines_s1_pghops_seed44_e400_best_test.csv
+"policy, 400 epochs, seed 44",random,27,1.0433,geo_baselines_s1_pghops_seed44_e400_best_test.csv
+"policy, 400 epochs, seed 44",randsimple,28,1.3977,geo_baselines_s1_pghops_seed44_e400_best_test.csv
+"policy, 400 epochs, seed 44",simple,15,1.5702,geo_baselines_s1_pghops_seed44_e400_best_test.csv
+"policy, 400 epochs, seed 44",min,2,1.4597,geo_baselines_s1_pghops_seed44_e400_best_test.csv
+"policy, 400 epochs, seed 44",all,366,1.0698,geo_baselines_s1_pghops_seed44_e400_best_test.csv
+"policy, 400 epochs, mean of five seeds",rand,294,1.0329,the five files above
+"policy, 400 epochs, mean of five seeds",random,27,1.0643,the five files above
+"policy, 400 epochs, mean of five seeds",randsimple,28,1.4529,the five files above
+"policy, 400 epochs, mean of five seeds",simple,15,1.4606,the five files above
+"policy, 400 epochs, mean of five seeds",min,2,1.3629,the five files above
+"policy, 400 epochs, mean of five seeds",all,366,1.0867,the five files above
