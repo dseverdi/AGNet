@@ -12,6 +12,7 @@ Per-polygon outputs of the evaluation scripts, named `<script>_<model>_<split>.c
 | `frontier_*`, `kcurve_*` | checkpoint and guard-count curves |
 | `open_checks_*` | hand-crafted orderings with a corner placement, exact cut with removal, and the matched optimum (`open_checks.py`) |
 | `per_family_cut99_T366.csv` (in `evaluation/`) | guard ratio at the 99% witness cut per generator family on the 366 test polygons, for the policy (five 400-epoch seeds) and the hand-crafted orderings, computed from the `geo_baselines_*` and `open_checks_*` files |
+| `twostage_tau999_table.csv` (in `evaluation/`) | the seed-1234 policy continued for 200 epochs with the reward target tau = 0.999 (per-polygon files `*_s1_pghops_seed1234_tau999stage2_test.csv`, launch script `code/scripts/run_twostage_tau999.sh`), next to the seed-1234 policy, its continuation with tau = 0.99 and the run with tau = 0.999 from the start: own stop, pass rate, coverage sd, oracle cut, redundancy and single-query inference |
 | `own_stop_reward_*` | witness coverage of the learned order around the own stop (`own_stop_reward.py`) |
 | `benchmark/` | certified optima, audits, paper-1 reference corrections and appendix tables |
 | `transfer/` | larger polygons and polygons with holes, zero-shot and fine-tuned; `holm_finetune_wilcoxon.csv` holds the nine paired Wilcoxon tests of the fine-tuned against the zero-shot policy (three seeds, three families with holes) with Holm-Bonferroni adjusted p-values |

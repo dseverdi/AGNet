@@ -1,0 +1,5 @@
+run,tag,n_test,own_stop,pass_rate,n_pass,coverage_sd,n_T366,cut99,n_stage5,redundancy,single_query
+"seed-1234 policy (200 epochs, tau = 0.99)",s1_pghops_seed1234,1819,1.213161,79.439252,1445,0.008892,366,1.115894,366,13.537056,1.053880
+"seed 1234, continued to 400 epochs, tau = 0.99",s1_pghops_seed1234_e400,1819,1.093559,69.873557,1271,0.008404,366,1.067888,366,9.716340,1.011347
+"tau = 0.999 from the start, 200 epochs",s1_pghops_tau999_seed1234,1819,1.489281,94.722375,1723,0.006734,366,1.163089,366,23.402910,1.103844
+seed-1234 policy continued for 200 epochs with tau = 0.999,s1_pghops_seed1234_tau999stage2,1819,1.281534,92.908191,1690,0.008574,366,1.103947,366,17.032526,1.041152
