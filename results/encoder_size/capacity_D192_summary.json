@@ -1,0 +1,52 @@
+{
+ "tag": "cap_D192_seed1234",
+ "note": "width d = 192, everything else as the main configuration; seed 1234, 200 epochs; pre-registered as an addendum in capacity_ablation_prereg.md",
+ "parameters": 1784842,
+ "best_checkpoint_epoch": 183,
+ "train_hours": 4.63,
+ "n_test": 1819,
+ "own_stop": 1.0985163757546816,
+ "pass_rate": 68.44420010995053,
+ "n_pass": 1245,
+ "coverage_sd": 0.008383585725349477,
+ "stophead_seed1234_at_this_pass_rate": 1.1373459780519373,
+ "points_below_stophead_curve": 3.8829602297255628,
+ "n_T366": 366,
+ "cut99_T366": 1.0880390771591502,
+ "cut99_seed1234": 1.1158941779123748,
+ "cut99_five_seeds_200ep": {
+  "1234": 1.1158941779123748,
+  "11": 1.114776303545035,
+  "22": 1.1019494103155,
+  "33": 1.1237103729143518,
+  "44": 1.1357919748878127
+ },
+ "paired_cut99": {
+  "fewer": 195,
+  "more": 100,
+  "equal": 71,
+  "wilcoxon_p": 2.4344134942025743e-06
+ },
+ "redundancy_pct": 9.709749839640791,
+ "single_query": 1.0232158078281695,
+ "single_query_seed1234": 1.0538801053842775,
+ "paired_single_query": {
+  "fewer": 192,
+  "more": 83,
+  "equal": 91,
+  "wilcoxon_p": 4.536527485657946e-13
+ },
+ "stophead_on_frozen_state": {
+  "n": 1819.0,
+  "oracle_cut": 1.091894669344365,
+  "k@90": 1.2410518909204789,
+  "prem@90": 10.039287400162065,
+  "k@95": 1.4053557267331374,
+  "prem@95": 24.390263828403643,
+  "k@98": 1.68928280639974,
+  "prem@98": 49.43063278623323,
+  "k@99": 1.9976208618640745,
+  "prem@99": 76.92767426726566
+ },
+ "repaired_by_preregistered_criterion": false
+}
