@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this benchmark or code, please cite the paper and this archive."
+title: "AGNet: code and the AGP-PGVG benchmark of exact point-guard and vertex-guard optima"
+type: dataset
+authors:
+  - family-names: "Ševerdija"
+    given-names: "Domagoj"
+    affiliation: "School of Applied Mathematics and Informatics, Josip Juraj Strossmayer University of Osijek"
+  - family-names: "Maltar"
+    given-names: "Jurica"
+    affiliation: "School of Applied Mathematics and Informatics, Josip Juraj Strossmayer University of Osijek"
+  - family-names: "Benić"
+    given-names: "Juraj"
+    affiliation: "School of Applied Mathematics and Informatics, Josip Juraj Strossmayer University of Osijek"
+  - family-names: "Matijević"
+    given-names: "Domagoj"
+    affiliation: "School of Applied Mathematics and Informatics, Josip Juraj Strossmayer University of Osijek"
+repository-code: "https://github.com/dseverdi/AGNet"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - art gallery problem
+  - point guards
+  - visibility
+  - reinforcement learning
+  - neural combinatorial optimization
+  - benchmark

@@ -1,0 +1,40 @@
+{
+  "title": "AGNet: code and the AGP-PGVG benchmark of exact point-guard and vertex-guard optima",
+  "upload_type": "dataset",
+  "description": "<p>Code, result files and the benchmark AGP-PGVG v1.1 for the manuscript <em>Where, but Not How Many: What a Geometry-Only Policy Learns About Point-Guard Placement</em> (D. Ševerdija, J. Maltar, J. Benić, D. Matijević).</p><p>The benchmark gives exact point-guard optima with guard coordinates for 13,105 polygons (12,468 AGPIL polygons and 637 AGP2013 polygons with holes), paired with certified vertex-guard optima for the same polygons, with manifests per split and checksums. Polygons are identified by file name and by a content hash. The polygon files themselves are not redistributed.</p><p>The archive also holds the training and evaluation code of the triangle-pointer policy and the per-polygon result files behind every table of the manuscript.</p><p>Licences: the benchmark and the result files are under CC BY 4.0 (LICENSE-DATA.md), the code under the MIT License (LICENSE).</p>",
+  "creators": [
+    {
+      "name": "Ševerdija, Domagoj",
+      "affiliation": "School of Applied Mathematics and Informatics, Josip Juraj Strossmayer University of Osijek"
+    },
+    {
+      "name": "Maltar, Jurica",
+      "affiliation": "School of Applied Mathematics and Informatics, Josip Juraj Strossmayer University of Osijek"
+    },
+    {
+      "name": "Benić, Juraj",
+      "affiliation": "School of Applied Mathematics and Informatics, Josip Juraj Strossmayer University of Osijek"
+    },
+    {
+      "name": "Matijević, Domagoj",
+      "affiliation": "School of Applied Mathematics and Informatics, Josip Juraj Strossmayer University of Osijek"
+    }
+  ],
+  "keywords": [
+    "art gallery problem",
+    "point guards",
+    "visibility",
+    "reinforcement learning",
+    "neural combinatorial optimization",
+    "benchmark"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/dseverdi/AGNet",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open"
+}

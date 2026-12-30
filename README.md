@@ -37,4 +37,12 @@ Point-guard optima come from AGSol (Tozoni, de Rezende and de Souza, ACM TOMS Al
 
 ## History
 
-This repository holds only the final approach of the project, as one commit. Earlier experiments, the earlier vertex-guard code that used to live in this repository, and the longer 37-page version of the paper were removed from the history.
+This repository holds only the final approach of the project. Its history starts with one commit of December 2026. Earlier experiments, the earlier vertex-guard code that used to live in this repository, and the longer 37-page version of the paper were removed from the history.
+
+## Licence and citation
+
+- The code in `code/` is under the MIT License (`LICENSE`).
+- The benchmark in `dataset/` and the result files in `results/` are under CC BY 4.0 (`LICENSE-DATA.md`).
+- The manuscript files in `paper/` are not covered by these licences. They are left out of the archived releases (`.gitattributes`).
+
+To cite the benchmark or the code, use `CITATION.cff`.

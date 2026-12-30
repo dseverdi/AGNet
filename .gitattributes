@@ -1,0 +1,3 @@
+# Left out of release archives (git archive, GitHub source archives, Zenodo snapshots).
+/paper export-ignore
+/paper/** export-ignore
