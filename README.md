@@ -21,6 +21,7 @@ The point-guard Art Gallery Problem asks for the fewest points from which an ent
 | `dataset/agp_pgvg_v1.1/` | the released benchmark AGP-PGVG v1.1 with exact point-guard optima with coordinates paired with certified vertex-guard optima, manifests per split, `SHA256SUMS`, and a README on how the optima were computed and verified. `dataset/agp_pgvg_v1.1.tgz` is the same release as one archive. Polygon files are not redistributed. Use the AGPIL and AGP2013 originals. |
 | `results/` | per-polygon evaluation outputs behind the tables and figures of the paper. See `results/README.md`. |
 | `paper/` | `paper2_draft.md` (Markdown master), `paper2_tmlr.pdf` (build with authors), `paper2_tmlr_anon.pdf` (anonymous build for double-blind review), `src/` (LaTeX sources, bibliography, TMLR style files, figure PDFs and the build scripts) and `figures/` (one script per figure with its input data, see `paper/figures/README_figures.md`). |
+| `paper/ieee-access/` | the manuscript as submitted to IEEE Access on 2 December 2026: LaTeX source, bibliography and figures (tag `ieee-access-submitted`) |
 | `docs/` | the annotated related-work survey with its bib file. |
 
 ## Reproducing the paper

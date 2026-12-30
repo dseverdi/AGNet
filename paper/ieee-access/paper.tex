@@ -1,0 +1,1378 @@
+\documentclass{ieeeaccess}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array,calc}
+\usepackage{graphicx}
+\usepackage{ragged2e}
+\usepackage{cite}
+\usepackage{url}
+
+  \usepackage{textcomp}
+  \usepackage{bm}
+  \makeatletter
+  \AtBeginDocument{\DeclareMathVersion{bold}
+  \SetSymbolFont{operators}{bold}{T1}{times}{b}{n}
+  \SetSymbolFont{NewLetters}{bold}{T1}{times}{b}{it}
+  \SetMathAlphabet{\mathrm}{bold}{T1}{times}{b}{n}
+  \SetMathAlphabet{\mathit}{bold}{T1}{times}{b}{it}
+  \SetMathAlphabet{\mathbf}{bold}{T1}{times}{b}{n}
+  \SetMathAlphabet{\mathtt}{bold}{OT1}{pcr}{b}{n}
+  \SetSymbolFont{symbols}{bold}{OMS}{cmsy}{b}{n}
+  \renewcommand\boldmath{\@nomath\boldmath\mathversion{bold}}}
+  \makeatother
+
+\setcounter{dbltopnumber}{3}\renewcommand{\dbltopfraction}{0.95}\renewcommand{\dblfloatpagefraction}{0.7}
+\setcounter{topnumber}{3}\renewcommand{\topfraction}{0.95}\renewcommand{\textfraction}{0.05}
+\renewcommand{\arraystretch}{1.08}
+
+\makeatletter
+\DeclareRobustCommand{\dstroke}{{\edef\@tempa{\f@family}\def\@tempb{formata}%
+  \ifx\@tempa\@tempb\fontfamily{phv}\else\fontfamily{ptm}\fi\selectfont\dj}}
+\makeatother
+\DeclareUnicodeCharacter{0111}{\dstroke}
+
+\begin{document}
+
+\newcommand{\papertitle}{Where, but Not How Many: What a Geometry-Only Policy Learns About Point-Guard Placement}
+
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\doi{10.1109/ACCESS.2024.0429000}
+\year{2026}
+\vol{00}
+
+\title{\papertitle}
+\author{\uppercase{Domagoj \v{S}everdija}\authorrefmark{1}, \uppercase{Jurica Maltar}\authorrefmark{1}, \uppercase{Juraj Beni\'{c}}\authorrefmark{1}, AND \uppercase{Domagoj Matijevi\'{c}}\authorrefmark{1}}
+
+\address[1]{School of Applied Mathematics and Informatics, Josip Juraj Strossmayer University of Osijek, 31000 Osijek, Croatia}
+\tfootnote{This work was supported by the project ``Advanced Algorithms and Optimization Models Supported by Mathematical Theory -- OptimaAI'' (581-UNIOS-54), funded by the National Recovery and Resilience Plan of the Republic of Croatia.}
+
+\markboth
+{D. \v{S}everdija \headeretal: \papertitle}
+{D. \v{S}everdija \headeretal: \papertitle}
+
+\corresp{Corresponding author: Domagoj \v{S}everdija (e-mail: dseverdi@mathos.hr).}
+
+\begin{abstract}
+The point-guard Art Gallery Problem asks for the fewest points from which an entire polygon is visible. We ask how much of a good guard placement the shape of the polygon determines on its own. We train a reinforcement-learning policy that sees only the triangulated polygon and the triangles that already hold a guard. We measure its two decisions, where the next guard goes and when to stop, against exact optima on a benchmark that we release. The policy learns where guards go. Cut at 99\% coverage by a coverage check, its placement order needs 1.09 times the full-coverage optimum, against 1.56 times for the best hand-crafted ordering. The advantage holds at every coverage target below 100\% that we tested and is lost at full coverage. The policy learns only roughly when to stop. Its own stop lands short of the 99\% target on a quarter to a third of the polygons. Changing the reward, the training objective or the action space does not repair the stop, whereas giving the policy the covered fraction at a usable scale, under a strict reward target, does so in one run. Hence, the geometry-only state appears to lack a precise coverage signal, not the capacity to use one. Without it, a supervised head on the frozen state needs 44--56\% more guards than the exact 99\% cut to reach the target on 99\% of the polygons. One exact coverage query at inference removes the cost and gives 99\% coverage with 1.05 times the optimum.
+\end{abstract}
+
+\begin{keywords}
+Art gallery problem, computational geometry, graph neural networks, neural combinatorial optimization, pointer networks, reinforcement learning, visibility.
+\end{keywords}
+
+\titlepgskip=-21pt
+
+\maketitle
+
+\section{Introduction}\label{sec:1}
+
+\PARstart{A}{ guard}{} placed at a point of a polygon sees every point that can be
+joined to it by a segment inside the polygon. The point-guard Art
+Gallery Problem asks for the smallest set of guards, placed anywhere in
+a polygon \(P\), that together see all of \(P\). Point guards are the
+realistic model for cameras and sensors. The solver AGSol of Tozoni, de
+Rezende and de Souza \cite{tozoni2016} solves benchmark polygons
+with hundreds of vertices to proven optimality in seconds to minutes.
+
+For a learned method, the interesting question is therefore not speed.
+It is a question of information, i.e.~how much of a good guard placement
+is determined by the shape of the polygon alone, before any visibility
+is computed. If geometry alone places guards well, visibility needs to
+be computed only to check and shorten a proposed guard sequence, not to
+construct it. If not, the learned part adds nothing to a greedy method
+that computes visibility. We make the question precise with a policy
+that is \emph{geometry-only} in a strict sense, i.e.~its state is the
+triangulation of \(P\) and the set of triangles that already hold a
+guard. The policy never receives a visibility polygon or a coverage
+value as input, in training or at inference. Visibility reaches it only
+through the training reward.
+
+A point guard can stand anywhere in the polygon. Hence, a policy that
+chooses among finitely many actions needs a finite set of positions. We
+obtain one from the triangulation (Section~\ref{sec:3-1}), and the classical
+restriction to vertex guards is a special case of it.
+
+We take apart two decisions that a single guard count does not separate,
+namely \emph{where} the next guard goes and \emph{when to stop}. We
+measure placement by cutting the policy's guard sequence where it first
+covers 99\% of the polygon. The last percent is expensive for every
+geometry-only method that we tested, and the sample points (witnesses)
+that the learned order leaves uncovered lie near reflex vertices
+(Section~\ref{sec:5-1}). At full coverage, the learned order loses its
+advantage over the hand-crafted orderings, and both guard counts are
+reported side by side (Table~\ref{tab:2}). We score the policy against
+the exact optimum for full coverage. Since the criterion is 99\%, we
+also score it against the exact optimum of the 99\% problem as the
+policy faces it, over its own candidate set and witnesses
+(Section~\ref{sec:4-4}, Table~\ref{tab:2}).
+
+\textbf{Contributions.}
+
+\begin{enumerate}
+\item
+  \emph{Placement is learned from geometry alone.} Below full coverage,
+  a geometry-only policy orders guard placements better than every
+  hand-crafted ordering on the same triangulation. Cut at 99\% coverage,
+  its order needs about a tenth more guards than the full-coverage
+  optimum and 1.5 times the optimum of the 99\% problem over its own
+  candidate set. At full coverage, the advantage is lost. Of the two
+  distance inputs of the policy, only the hop distance in the dual graph
+  matters for placement. Retrained with its positions confined to the
+  vertex set, the same configuration comes within about 1\% of the
+  vertex-guard optimum (Section~\ref{sec:5-1}, Table~\ref{tab:2}).
+\item
+  \emph{The stop is learned only roughly, and we show what is missing.}
+  At its own stop, the coverage of the same policy varies by about one
+  percent across polygons (Table~\ref{tab:4}). Yet the stop settles
+  where the reward puts it, short of the 99\% target on a quarter to a
+  third of the test polygons. Changing the reward, the training
+  objective or the action space does not repair the stop, i.e.~none of
+  them reaches the target without extra guards. In one run, giving the
+  policy the covered fraction at a usable scale, together with a strict
+  reward target, made it stop at the target (Section~\ref{sec:5-2},
+  Table~\ref{tab:4}).
+\item
+  \emph{The price of a geometry-only stop, and the query that pays it.}
+  With a supervised head on the frozen policy state in place of
+  visibility, reaching the target on 99\% of the polygons costs 44--56\%
+  more guards than the exact 99\% cut. A single coverage query at
+  inference removes the cost (Section~\ref{sec:5-3}, Table~\ref{tab:13},
+  Fig.~\ref{fig:5}).
+\end{enumerate}
+
+We release exact point-guard optima with coordinates, paired with
+certified vertex-guard optima for the same polygons, as a benchmark
+(Section~\ref{sec:4-2}). Zero-shot, the placement transfers to larger polygons
+and to other generators with a loss that depends on the polygon class,
+while the stop does not (Section~\ref{sec:5-4}). We do not claim a better
+solver than exact or visibility-based methods (Section~\ref{sec:6}).
+
+\section{Related Work}\label{sec:1-1}
+
+\emph{Theory and exact methods.} Chvátal's \(\lfloor n/3 \rfloor\) bound
+and Fisk's coloring proof \cite{chvatal1975,fisk1978} are
+geometry-only guarantees in our sense, since they place guards from the
+triangulation alone. The minimization problem is NP-hard
+\cite{leelin1986}, APX-hard for simple polygons and hard to approximate
+within a logarithmic factor with holes \cite{eidenbenz2001}, and
+\(\exists\mathbb{R}\)-complete for point guards \cite{abrahamsen2018}. Moreover,
+an optimal point-guard set can need irrational coordinates
+\cite{abrahamsen2017irr,meijer2022}. This is one reason why our policy
+chooses among a finite candidate set whose cost we measure
+(Section~\ref{sec:3-1}). The bicriteria algorithm of Elbassioni
+\cite{elbassioni2025}, which trades guards for uncovered area, is
+the theoretical counterpart of our 99\%-coverage regime. Practical exact solvers are iterative integer or linear programs over witness and candidate sets
+\cite{couto2009,couto2011,baumgartner2010,kroller2012,kroller2013,tozoni2013}.
+Our ``greedy with visibility'' reference is a witness-based variant of the greedy of Amit, Mitchell and Packer \cite{amit2010}. Since area coverage is
+a monotone submodular function of the guard set, this greedy inherits
+the \((1-1/e)\) guarantee of Nemhauser, Wolsey and Fisher
+\cite{nemhauser1978}. The guarantee is available only to a method
+that evaluates coverage while it places, which is exactly what the
+geometry-only policy forgoes.
+
+\emph{Learning for the Art Gallery Problem.} Few learning papers address
+Art Gallery variants. Liao, Chang and Li \cite{liao2025} trained
+a tabular Q-learning agent per instance on a grid discretization of the
+polygon, trading guard count against covered area. Ben Mansour and
+Meriaux \cite{benmansour2026} learned corner selection in a
+cooperative orthogonal variant, and Terhar and Icking
+\cite{terhar2021} approached a sectional variant with an evolutionary algorithm. They also relax the required coverage: at 99\% or less, their algorithm needs fewer guards than the full-coverage optimum on benchmark polygons. Reinforcement learning has been applied to
+related coverage problems, namely view planning \cite{kaba2016} and camera placement \cite{chen2021,tsipouridis2026}. However, these methods evaluate coverage while they
+place. Our policy is amortized over polygons and sees no coverage at
+all.
+
+\emph{Neural combinatorial optimization.} The policy template is the
+pointer network \cite{vinyals2015} trained by policy gradient
+\cite{williams1992,bello2016,deudon2018} and its attention-based
+successors \cite{kool2019,kwon2020}. The training objective is the
+Bradley--Terry preference loss \cite{bradleyterry1952} over sampled
+rollouts, in the form of Pan et al.~\cite{pan2025}, which brings
+preference-based reinforcement learning
+\cite{wirth2017,christiano2017,rafailov2023} to construction
+heuristics. Khalil et al.~\cite{khalil2017} terminated
+construction with a feasibility oracle rather than a learned stop. Chen
+et al.~\cite{chen2020stop} learned a stopping policy that observes the state of the model at each step. We find that our
+decoder stops at the target once the covered fraction enters its state
+at a usable scale under a strict reward target (Section~\ref{sec:5-2}). Joshi
+et al.~\cite{joshi2022} varied one component of a constructive pipeline at a time and found, for example, that the learning paradigm that generalizes better to larger instances depends on the search used at inference. Our where/how-many split applies the same separation to the two decisions of one policy.
+
+\emph{Probing.} The stop head of Section~\ref{sec:4-4} is a probe in the sense
+of Alain and Bengio \cite{alain2017}, i.e.~a shallow classifier
+trained on a frozen representation to test what it encodes. Hewitt and
+Liang's control tasks and Belinkov's survey warn that a probe's accuracy
+can reflect the probe's capacity rather than the representation's
+content \cite{hewitt2019,belinkov2022}. Therefore, we compare the head
+with the policy's own stop rather than treating its accuracy as evidence
+on its own. The imitation-learning alternative, i.e.~distilling an
+oracle ordering into the policy \cite{ross2011}, is discussed as future
+work in Section~\ref{sec:6}.
+
+\emph{Benchmarks.} The AGP instance families of Couto et
+al.~\cite{couto2011} and Tozoni et al.~\cite{tozoni2016} provide polygons and published optimal values without coordinates, for vertex guards in the former and for point guards in the 2013 instance set of the latter (AGP2013). Our release pairs certified point- and vertex-guard optima
+with coordinates for the same polygons, in the spirit of the instance
+libraries that anchor exact-method research
+\cite{reinelt1991,miplib2017}.
+
+\section{Problem Definition}\label{sec:2}
+
+Let \(P \subset \mathbb{R}^2\) be a polygon with \(h \ge 0\) holes and
+\(n\) vertices in total. A point \(g \in P\) \emph{sees} \(x \in P\) if
+the segment \(\overline{gx}\) lies in \(P\). The \emph{visibility
+polygon} of \(g\) is \(V(g) = \{x \in P : g \text{ sees } x\}\). A
+finite set \(S \subset P\) \emph{covers} \(P\) if
+\(\bigcup_{g \in S} V(g) = P\). The two optima that we use as references
+are
+\begin{equation}\begin{aligned}
+\mathrm{OPT}_{\mathrm{PG}}(P) &= \min\{|S| : S \subset P,\ S \text{ covers } P\},\\
+\mathrm{OPT}_{\mathrm{VG}}(P) &= \min\{|S| : S \subseteq \mathrm{vert}(P),\ S \text{ covers } P\},
+\end{aligned}\label{eq:opt}\end{equation}
+the point-guard and the vertex-guard optimum. Note that
+\(\mathrm{OPT}_{\mathrm{PG}} \le \mathrm{OPT}_{\mathrm{VG}}\) always
+holds. We denote the area of a region by \(A(\cdot)\). The \emph{exact
+coverage} of a set \(S\) is the covered-area fraction
+\begin{equation}\mathrm{cov}(S) = \frac{A\big(\bigcup_{g \in S} V(g)\big)}{A(P)} \in [0, 1],\label{eq:cov}\end{equation}
+computed with exact visibility polygons by our \emph{exact oracle}
+(Section~\ref{sec:4-4}). During training, only the cheaper \emph{witness
+coverage} is available. For a fixed set \(W = \{w_1, \dots, w_M\}\) of
+\(M = 1000\) uniform interior sample points, it is defined as
+\(\mathrm{cov}_W(S) = |\{m : w_m \in \bigcup_{g \in S} V(g)\}| / M\). A
+method that places \(k = |S|\) guards on \(P\) is scored by two
+quantities, namely the \emph{guard ratio}
+\(k/\mathrm{OPT}_{\mathrm{PG}}(P)\), averaged over polygons, and the
+\emph{pass rate}, i.e.~the fraction of polygons on which
+\(\mathrm{cov}(S) \ge 0.99\).
+
+All of this is determined by the polygon, since visibility, and with it
+both optima and both coverages, is a function of the geometry of \(P\).
+We ask how much of that function a policy can recover without computing
+it.
+
+\section{Method}\label{sec:3}
+
+Our goal is to measure how much of a good guard placement the shape of
+the polygon determines (Section~\ref{sec:1}). A method that computes visibility
+while it places guards cannot answer this question, since its decisions
+already depend on visibility. We need a method that decides from the
+geometry alone. The hand-crafted orderings of this kind need at least
+one and a half times the optimal number of guards (Section~\ref{sec:5-1}).
+Therefore, we learn one.
+
+We cast point-guard placement as a sequential decision problem. At each
+step, the policy looks at the polygon and the guards placed so far and
+either proposes the next guard or stops. The policy emits an ordered
+sequence rather than a set. The number of guards is then not fixed in
+advance, one model serves polygons of any size and the sequence can be
+cut at any prefix. Cutting at a prefix allows us to score where guards
+go separately from how many are placed (Section~\ref{sec:4-4}).
+
+\emph{Geometry only.} For the policy, visibility enters in two places
+only, namely the training reward, which is computed from a precomputed
+witness cache, and the exact oracle that evaluates the result.
+\emph{Geometry-only} therefore describes the policy's inputs at decision
+time, not its training.
+
+\emph{Pointing at regions, not points.} The policy needs a finite set of
+actions, whereas a point guard can stand anywhere in \(P\). We let the
+policy point at a triangle of a triangulation of \(P\) and then pick one
+of a small fixed set of candidate positions inside it (Section~\ref{sec:3-1}).
+Each triangle is convex. Hence, a guard anywhere inside it sees all of
+it, and \(P\) is covered exactly when every triangle is. In a simple
+polygon, any two triangles are joined by exactly one chain of adjacent
+triangles, since the dual graph of the triangulation is a tree
+(Section~\ref{sec:3-1}). We call this chain the \emph{corridor} between the two
+triangles. Two points in the two triangles need not see each other. If
+they do, the segment between them lies inside the corridor
+\cite{guibas1987}. Hence, whether the two points see each other depends
+only on the shape of the corridor, and no other part of the polygon
+matters. With holes, the dual graph has cycles, and a line of sight can
+run through any of several chains. We use a message-passing network on
+the dual graph, since it passes information along these chains.
+
+\subsection{Representation and Decision Process}\label{sec:3-1}
+
+\emph{Triangulation and dual graph.} We triangulate \(P\) with the
+constrained Delaunay triangulation
+\(\mathcal{D}(P) = \{\Delta_1, \dots, \Delta_T\}\). It uses only the
+vertices of \(P\) and keeps every edge of the outer boundary and of the
+holes. Among the triangulations on the vertices of \(P\), it has the
+largest smallest angle. Hence, it avoids thin triangles where the
+polygon allows, and the candidate positions of a triangle stay apart. It
+is also determined by the polygon, up to ties among cocircular vertices,
+which occur in orthogonal polygons. We did not compare it with other
+triangulations. A polygon with \(n\) distinct vertices and \(h\) holes
+has \(T = n - 2 + 2h\) triangles. The \emph{dual graph} \(G(P)\) has one
+node per triangle, and two nodes are joined when their triangles share a
+side (Fig.~\ref{fig:1}(a)). For a simple polygon, \(G(P)\) is a tree.
+Each hole adds one cycle. We index triangles by
+\(t \in \{1, \dots, T\}\) and write \(t\) both for the triangle
+\(\Delta_t\) and for its node in \(G(P)\). We write
+\(\mathrm{hop}(s, t)\) for the number of edges on a shortest path
+between triangles \(s\) and \(t\) in \(G(P)\).
+
+\begin{figure*}[!t]\centering\includegraphics{fig1.pdf}
+\caption{The representation on an 11-vertex polygon. (a) Constrained Delaunay triangulation ($T = 9$) and its dual graph (orange), a tree because the polygon has no holes. (b) The nine candidates of one triangle at $\gamma = 5$: the six interior points of the barycentric lattice with spacing 1/5 (blue, coordinates $(i,j,k)/5$, two labeled) and the three corners (red). (c) The candidate set of the polygon: the same pattern in every triangle, 54 interior points and the 11 vertices. (d) The state after two guards (stars): the occupied triangles (shaded) and the hop distance of every other triangle to the nearest occupied one.}\label{fig:1}\end{figure*}
+
+\emph{Candidate positions.} The corners of the triangles are the
+vertices of \(P\), and they alone would give a vertex-guard method. The
+point-guard optimum is about a tenth smaller on average (Section~\ref{sec:4-2})
+and uses interior positions. Hence, each triangle also offers interior
+positions. We take them from a regular lattice, since the same pattern
+then fits every triangle and the position head has a fixed number of
+outputs. More precisely, the candidates of a triangle are its three
+corners and the interior points of the barycentric lattice with spacing
+\(1/\gamma\), where the resolution \(\gamma\) is a parameter of the
+method (Fig.~\ref{fig:1}(b)). Let \(v_{t,1}, v_{t,2}, v_{t,3}\) be the
+corners of \(\Delta_t\). The candidates of \(\Delta_t\) are
+\begin{align}
+C_t = {}& \big\{ \tfrac{1}{\gamma}(i\,v_{t,1} + j\,v_{t,2} + k\,v_{t,3}) : i, j, k \ge 1,\, i + j + k = \gamma \big\}\notag\\
+& \cup \{v_{t,1}, v_{t,2}, v_{t,3}\},\label{eq:candidates}
+\end{align}
+and hence \(|C_t| = \binom{\gamma-1}{2} + 3\). The same pattern in every
+triangle gives the candidate set \(C(P) = \bigcup_t C_t\)
+(Fig.~\ref{fig:1}(c)). It has \(|C(P)| = \binom{\gamma-1}{2}\,T + n\)
+points, since interior points belong to one triangle and corners are
+vertices of \(P\). In this paper, we use \(\gamma = 5\), i.e.~nine
+positions per triangle, where the interior ones have barycentric
+coordinates \((1,1,3)/5\) and \((1,2,2)/5\) in all orders. Every vertex
+of \(P\) is a corner of some triangle. Hence, \(C(P)\) contains every
+vertex-guard solution, and the fewest candidates that cover a polygon,
+\(k^{\ast}_C\), satisfy
+\(\mathrm{OPT}_{\mathrm{PG}} \le k^{\ast}_C \le \mathrm{OPT}_{\mathrm{VG}}\).
+On a subsample of 422 test polygons (every fifth by file name, all
+families), \(k^{\ast}_C\) at \(\gamma = 5\) is about 3\% above
+\(\mathrm{OPT}_{\mathrm{PG}}\) on average. On the same polygons, the
+vertices alone cost about 12\% and a lattice with 13 positions per
+triangle about 2\%. We did not tune \(\gamma\).
+
+\emph{Vertex restriction.} Confining \(C_t\) to the three corners of
+each triangle turns the same network, reward and training into a
+vertex-guard policy. A vertex chosen once is occupied for every triangle
+that shares it, and a triangle whose three corners are all occupied
+leaves the action set, like a triangle that already holds a guard.
+Nothing else changes.
+
+\emph{Decision process.} After \(k\) guards, let \(O_k\) be the set of
+triangles that hold a guard, with \(O_0 = \emptyset\). The state is
+\(s_k = (P, O_k)\), i.e.~the triangulated polygon and the set of
+occupied triangles (Fig.~\ref{fig:1}(d)). In state \(s_k\), the policy
+either chooses an unoccupied triangle \(t\) and one of its \(|C_t|\)
+positions \(p\), or ends the sequence. In the former case, the next
+guard is placed at that candidate and \(t\) becomes occupied. The policy
+must place at least one guard, and a rollout is cut off at a cap just
+above the upper bound on the optimum (Section~\ref{sec:4-3}). This bound is
+Chvátal's \(\lfloor n/3 \rfloor\) for a simple polygon and
+\(\lfloor (n+h)/3 \rfloor\) point guards with \(h\) holes
+\cite{hoffmann1991}. Hence, the cap excludes no point-guard optimum.
+The transitions are deterministic, and the reward is given once, for the
+final guard set (Section~\ref{sec:3-3}). This makes the geometry-only regime
+precise, i.e.~\(s_k\) depends only on \(P\) and on which triangles are
+occupied, not on where inside its triangle a guard stands.
+
+\begin{figure*}[!t]\centering\includegraphics{fig2.pdf}
+\caption{The network. The encoder (left) runs once per polygon on the dual graph of the triangulation, with triangle features $x_t$ and shared-side features $e_{st}$, and returns an embedding $h_t$ of every triangle and their mean $g$. The decoder (right) runs once per step. Each row is one triangle, with its embedding $h_t$ and the embedding $\delta_t$ of its dynamic features $z_t(O_k)$ (shaded rows are occupied and masked). Additive attention between a row and the context $q_k$ gives the pointer score of that triangle (\ref{eq:scores}), the context alone gives the stop score (dashed), and once a triangle $t$ is chosen the position head picks one of its candidates (\ref{eq:position}). No part of the network computes visibility.}\label{fig:2}\end{figure*}
+
+\subsection{Model}\label{sec:3-2}
+
+The network follows the encoder--decoder template of attention-based
+neural combinatorial optimization \cite{kool2019}, adapted to the dual
+graph. The encoder turns the triangulated polygon into one embedding per
+triangle and runs once per polygon. The decoder runs once per step and
+turns these embeddings and the occupied set \(O_k\) into the
+distribution \(\pi_\theta(\cdot \mid s_k)\) over the actions of
+Section~\ref{sec:3-1}. Every \(\phi\) below is a two-layer perceptron with a
+ReLU between its layers, and every embedding has width \(d\). The depth,
+width and the other constants of the network used in the experiments are
+given in Section~\ref{sec:4-3}. Fig.~\ref{fig:2} shows the data flow.
+
+\emph{Inputs.} The network reads three groups of numbers, all invariant
+to translation and scaling of \(P\). We denote by \(\ell\) the diagonal
+of the axis-aligned bounding box of \(P\). A rotation of \(P\) changes
+\(\ell\) and hence rescales the length features. The \emph{triangle
+features} \(x_t\) are ten numbers per triangle. Let the corners
+\(v_{t,1}, v_{t,2}, v_{t,3}\) of \(\Delta_t\) (Section~\ref{sec:3-1}) be taken
+counterclockwise, and let \(\angle v_{t,j}\) be the interior angle at
+\(v_{t,j}\) and \(b_t \in \{0,1,2,3\}\) the number of sides of
+\(\Delta_t\) on the boundary of \(P\). Moreover, let
+\(o^{\mathrm{out}}_t, o^{\mathrm{hole}}_t \in \{0,1\}\) indicate whether
+\(\Delta_t\) has a side on the outer boundary and whether it has a side
+on a hole, respectively. The triangle features are
+\begin{align}
+x_t = \Big(& \lVert v_{t,2} - v_{t,3} \rVert/\ell,\, \lVert v_{t,3} - v_{t,1} \rVert/\ell,\, \lVert v_{t,1} - v_{t,2} \rVert/\ell,\notag\\
+& \angle v_{t,1}/\pi,\, \angle v_{t,2}/\pi,\, \angle v_{t,3}/\pi,\notag\\
+& A(\Delta_t)/A(P),\, b_t/3,\, o^{\mathrm{out}}_t,\, o^{\mathrm{hole}}_t \Big).\label{eq:features}
+\end{align}
+The \emph{edge feature} \(e_{st} = \lVert c_s - c_t \rVert / \ell\) of
+an edge of \(G(P)\) is the distance between the centroids \(c_s\) and
+\(c_t\) of the two triangles. The \emph{dynamic features} \(z_t(O_k)\)
+are four numbers per triangle that summarize the occupied set at step
+\(k\):
+\begin{align}
+z_t(O_k) = \Big(& \mathbf{1}[t \in O_k],\ \min_{s \in O_k} \frac{\lVert c_t - c_s \rVert}{\ell},\notag\\
+& \frac{|O_k|}{T},\ \min_{s \in O_k} \frac{\mathrm{hop}(t, s)}{H_P} \Big).\label{eq:dynamic}
+\end{align}
+In words, these are whether \(t\) holds a guard, how far its centroid is
+from that of the nearest occupied triangle, the fraction of triangles
+occupied, and its hop distance to the nearest occupied triangle
+(Fig.~\ref{fig:1}(d)). The hop distance is divided by the largest hop
+distance \(H_P\) in \(G(P)\). Before the first guard, both minima are
+set to 1. The two distance terms are the only per-triangle measure of
+how far a triangle is from the guards placed so far.
+
+\emph{Encoder.} Each triangle starts from an embedding of its own
+features, \(h^{(0)}_t = \phi_{\mathrm{in}}(x_t)\). A stack of \(L\)
+message-passing blocks then lets each triangle read its neighbors across
+shared sides. In block \(l\), triangle \(t\) receives a message from
+each neighbor \(s\). The triangle sums the messages and updates its
+embedding by a residual step followed by layer normalization
+\(\operatorname{LN}\):
+\begin{equation}\begin{aligned}
+m^{(l)}_{s \to t} &= \phi^{(l)}_{\mathrm{msg}}\big(h^{(l)}_t, h^{(l)}_s, e_{st}\big),\\
+h^{(l+1)}_t &= \operatorname{LN}\Big(h^{(l)}_t + \phi^{(l)}_{\mathrm{upd}}\big(h^{(l)}_t,\ \textstyle\sum_{s \in N(t)} m^{(l)}_{s \to t}\big)\Big),
+\end{aligned}\label{eq:mp}\end{equation}
+where \(l = 0, \dots, L-1\), \(N(t)\) is the set of neighbors of \(t\)
+in \(G(P)\) and the arguments of each \(\phi\) are concatenated. Since
+not every triangle lies within \(L\) hops of every other, one global
+self-attention block follows, in which every triangle attends to every
+other:
+\begin{align}
+\mathbf{H}' &= \operatorname{LN}\big(\mathbf{H}^{(L)} + \operatorname{MHA}(\mathbf{H}^{(L)})\big),\notag\\
+\mathbf{H} &= \operatorname{LN}\big(\mathbf{H}' + \phi_{\mathrm{ff}}(\mathbf{H}')\big), \qquad g = \frac{1}{T}\sum_{t} h_t,\label{eq:attention}
+\end{align}
+where \(\mathbf{H}^{(L)}\) stacks the \(h^{(L)}_t\) as rows, row \(t\)
+of \(\mathbf{H}\) is the triangle embedding \(h_t\) used by the decoder,
+and \(g\) is the embedding of the polygon. The operator
+\(\operatorname{MHA}\) is multi-head self-attention \cite{vaswani2017}.
+
+\emph{Decoder state.} At step \(k\), the decoder embeds the dynamic
+features of every triangle and forms a context vector from the polygon
+embedding, the mean embedding of the occupied triangles and the occupied
+fraction \(|O_k|/T\):
+\begin{align}
+\delta_t &= \phi_{\mathrm{dyn}}\big(z_t(O_k)\big), \qquad q_k = \phi_{\mathrm{ctx}}\Big(g,\ \bar h_k,\ \frac{|O_k|}{T}\Big),\notag\\
+\bar h_k &= \frac{1}{|O_k|}\sum_{s \in O_k} h_s, \quad \bar h_0 = 0.\label{eq:state}
+\end{align}
+
+\emph{Choosing a triangle or stopping.} The pointer scores every
+triangle by additive attention between its embedding, its dynamic
+features and the context, and scores the end-of-sequence action from the
+context alone:
+\begin{equation}\begin{aligned}
+u_t &= \kappa \tanh\Big(a^{\top} \tanh\big(W_h h_t + \delta_t + W_q q_k + b_q\big)\Big),\\
+u_{\mathrm{eos}} &= \kappa \tanh\big(w^{\top} q_k + b\big),
+\end{aligned}\label{eq:scores}\end{equation}
+where \(a\), \(W_h\), \(W_q\), \(b_q\), \(w\) and \(b\) are learned and
+the clip constant \(\kappa\) bounds every logit, as in Bello et
+al.~\cite{bello2016}. A softmax over
+\(u_1, \dots, u_T, u_{\mathrm{eos}}\) gives the probability
+\(\pi_\theta(t \mid s_k)\) of choosing triangle \(t\) and the
+probability \(\pi_\theta(\mathrm{eos} \mid s_k)\) of stopping. Occupied
+triangles receive \(u_t = -\infty\), and so does the end-of-sequence
+action before the first guard.
+
+\emph{What the stop sees.} The end-of-sequence logit depends on the
+state only through \(q_k\). None of the inputs of \(q_k\) carries the
+uncovered area, which the geometry-only regime excludes by design.
+
+\emph{Choosing a position.} Given the triangle \(t\), a position head
+picks one of its \(|C_t|\) candidates from the triangle's embedding, the
+context and the triangle's dynamic features:
+\begin{equation}\pi_\theta(p \mid t, s_k) = \operatorname{softmax}\big(\phi_{\mathrm{pos}}(h_t, q_k, \delta_t)\big)_p\label{eq:position}\end{equation}
+for \(p = 1, \dots, |C_t|\).
+
+\emph{Probability of a sequence.} A sequence \(S\) that places guards at
+\((t_1, p_1), \dots, (t_k, p_k)\) and then stops has
+\begin{align}
+\log \pi_\theta(S) = {}& \sum_{j=1}^{k} \Big[\log \pi_\theta(t_j \mid s_{j-1}) + \log \pi_\theta(p_j \mid t_j, s_{j-1})\Big]\notag\\
+& + \log \pi_\theta(\mathrm{eos} \mid s_k),\label{eq:logprob}
+\end{align}
+which is the quantity that the preference loss (\ref{eq:po}) of Section~\ref{sec:3-3}
+compares between rollouts. At inference, the most probable action is
+taken at every step (the greedy rollout).
+
+\subsection{Training}\label{sec:3-3}
+
+The reward is computed on witness coverage \(\mathrm{cov}_W\) from a
+cache that records, for every candidate position and every witness,
+whether the candidate sees the witness. The cache is built once with the
+exact oracle. The reward of a guard set \(S\) is
+\begin{equation}\begin{aligned}
+r(S) = {}& \min\big(\mathrm{cov}_W(S), \tau\big) - \lambda\,\frac{|S|}{n}\\
+& - \rho\,\max\big(0, \tau - \mathrm{cov}_W(S)\big),
+\end{aligned}\label{eq:reward}\end{equation}
+where \(\tau = 0.99\) is the \emph{reward target}, \(\lambda = 1\) prices a guard
+and \(\rho = 3\) weights the shortfall below the target. We train by
+preference optimization in the form of Pan et al.~\cite{pan2025}.
+For each training polygon, the policy draws \(K = 8\) stochastic
+rollouts \(S_1, \dots, S_K\) with log-probabilities
+\(\log \pi_\theta(S_i)\) and rewards \(r_i = r(S_i)\). Every ordered
+pair with \(r_i > r_j\) is a preference, and the loss is the
+Bradley--Terry negative log-likelihood of these preferences
+\cite{bradleyterry1952},
+\begin{gather}
+\mathcal{L}_{\mathrm{PO}}(\theta) = -\frac{1}{|\mathcal{P}|} \sum_{(i,j) \in \mathcal{P}} \log \sigma\big(\alpha\,[\log \pi_\theta(S_i) - \log \pi_\theta(S_j)]\big),\notag\\
+\mathcal{P} = \{(i,j) : r_i > r_j\},\ \alpha = 0.05,\label{eq:po}
+\end{gather}
+where \(\sigma\) is the logistic function and \(\alpha\) scales the
+log-probability gap. Only the ranking of the rollouts enters the loss,
+not the size of the reward gaps. We chose this objective since, once a
+rollout meets the target, the reward (\ref{eq:reward}) is flat in coverage and the
+scalar policy-gradient signal on the guard count is weak, whereas
+pairwise preferences keep a gradient wherever two rollouts differ in
+reward. Policies are trained for 200 epochs. The five main seeds are
+continued to 400 epochs (Section~\ref{sec:4-3}). Checkpoints are selected by
+the reward of the greedy rollout on the dev split.
+
+\emph{Per-step credit.} The loss has a second term, which weights each
+placement step by its own advantage. Each step of a rollout earns the
+witness coverage that its guard adds minus the price \(\lambda/n\) of
+the guard, and the last step also carries the shortfall penalty of (\ref{eq:reward}).
+Let \(G_j\) be the sum of these amounts from step \(j\) to the end of
+the rollout. The advantage \(\hat A_j\) of step \(j\) is \(G_j\) minus
+its mean over the rollouts of the same polygon that have at least \(j\)
+guards. The loss is
+\begin{equation}\mathcal{L}(\theta) = \mathcal{L}_{\mathrm{PO}}(\theta) - \frac{1}{|J|} \sum_{j \in J} \hat A_j \log \pi_\theta(t_j, p_j \mid s_{j-1}),\label{eq:loss}\end{equation}
+where \(J\) runs over the placed guards of all rollouts in the batch.
+This term has no demonstrated effect on placement or on the stop
+(Tables~\ref{tab:2} and \ref{tab:4}). We state it since every policy in
+this paper is trained with it, except the ablation of Table~\ref{tab:2}
+that drops the second term, the REINFORCE arm of Section~\ref{sec:5-2} that
+replaces the first, and the removal-action arm of Section~\ref{sec:5-2}, for
+which a per-step gain is undefined.
+
+\section{Experimental Setup}\label{sec:4}
+
+\begin{table*}[!t]\caption{The released benchmark by split: polygons, closed point- and vertex-guard optima, and mean $\mathrm{OPT}_{\mathrm{PG}}/\mathrm{OPT}_{\mathrm{VG}}$.}\label{tab:6}\centering\hyphenpenalty=10000\exhyphenpenalty=10000 \small\begin{tabular}{@{}>{\RaggedRight\arraybackslash}p{\dimexpr 0.164\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.111\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.201\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.219\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.174\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.132\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+split & polygons & point optima & vertex optima & \(\mathrm{OPT}_{\mathrm{PG}}/\mathrm{OPT}_{\mathrm{VG}}\) & \(n\)\tabularnewline
+\midrule
+
+train & 8,867 & 8,858 & 8,867 & 0.904 & 8--198\tabularnewline
+dev & 1,224 & 1,223 & 1,224 & 0.900 & 8--198\tabularnewline
+test & 2,107 & 2,102 & 2,107 & 0.900 & 8--1,000\tabularnewline
+large & 285 & 285 & 285 & 0.909 & 600--2,250\tabularnewline
+gB & 300 & 273 & 300 & 0.832 & 100--1,000\tabularnewline
+gD-ortho\(^{1}\) & 300 & 277 & 300 & 0.852 & 100--1,000\tabularnewline
+gD-simple\(^{1}\) & 150 & 87 & 90 & 0.837 & 200--5,000\tabularnewline
+\bottomrule
+\end{tabular}\par\smallskip{\footnotesize\raggedright \(^{1}\) Published optima exist for these families: 170 of 170
+(gD-ortho) and 86 of 87 (gD-simple) agree with ours.\par}\end{table*}
+
+\subsection{Polygon Collections}\label{sec:4-1}
+
+The polygons come from four sources. \emph{AGPIL}, our collection of
+polygons drawn largely from the public instance archives of Couto et
+al.~\cite{couto2011}, supplies the training data and the main
+test set. Its optima are released with the benchmark of Section~\ref{sec:4-2}.
+AGPIL consists of simple polygons from eight generator families of five
+kinds, namely random orthogonal (rand, random), random simple
+(randsimple, simple), minimum-area (min), von Koch (randvon, vonkoch)
+and fat. They have 8--198 vertices in the train and dev splits and up to
+1,000 (test) and 2,250 (large) vertices. The train split has 8,867
+polygons, namely rand 7,992, randvon 461, randsimple 118, random 111,
+min 78, fat 72, simple 33 and vonkoch 2. The rand family dominates the
+train and test splits, with about nine tenths of the training polygons
+and seven tenths of the test split. The \emph{AGP2013} families with
+holes, i.e.~gB, gD-ortho and gD-simple, are used only for transfer. The
+\emph{Tvrđa} fortress in Osijek (339 vertices, 33 holes) is a single
+real-world case. Moreover, 400 polygons from the \emph{Salzburg}
+generators \cite{eder2020} serve only the out-of-generator check of
+Section~\ref{sec:5-4}.
+
+\subsection{Reference Optima and the Released Benchmark}\label{sec:4-2}
+
+The benchmark gives two exact optima with coordinates for every polygon
+that the solver closed, i.e.~solved to proven optimality within its time
+limit (Table~\ref{tab:6}). Point-guard optima are computed with AGSol
+\cite{tozoni2016} for 13,105 polygons (12,468 AGPIL, 637 with holes).
+Its median time per polygon is 2.6 s on the test split, 250 s on the
+large split, and 19 s and 178 s on gB and gD-ortho. The optima of the
+Salzburg polygons and of the map are computed in the same way and are
+not in Table~\ref{tab:6}. Vertex-guard optima come from an iterative
+witness integer linear program (ILP) over the vertices, for 12,483 AGPIL
+and 690 hole polygons. In each iteration, we solve the ILP and add a
+witness in every region that the returned set leaves uncovered. This is
+repeated until the returned set covers \(P\). The ILP value never
+exceeds \(\mathrm{OPT}_{\mathrm{VG}}\), since a set that covers \(P\)
+sees every witness. Once the returned set covers \(P\), it is a
+vertex-guard set of that size. Hence, it is optimal. Every guard set was
+re-checked for full coverage by our independent exact oracle
+(Section~\ref{sec:4-4}). Optimality rests on the solvers' certificates. Where
+published AGP2013 point-guard optima exist, 256 of 257 agree with ours.
+For the one disagreement, a gD-simple polygon with 1,000 vertices (ours
+113, published 112), AGSol returns 113 with either of its
+integer-programming back ends.
+
+The paired optima give the mean ratio
+\(\mathrm{OPT}_{\mathrm{PG}}/\mathrm{OPT}_{\mathrm{VG}}\), which is 0.90
+on AGPIL and between 0.83 and 0.85 on the three families with holes (per
+split in Table~\ref{tab:6}).
+
+The release contains the guard set of each closed optimum with
+coordinates, a manifest with hashes, solver status and timings and the
+published values where they exist. It also contains the code of the
+policy, the per-polygon result files for every table and the scripts
+that recompute the numbers quoted in Section~\ref{sec:5}. The polygon files are
+not redistributed. Each optimum is keyed by the original file name and a
+content hash of the vertex list. Hence, it maps to the files of the
+public archives, which hold 95\% of the AGPIL polygons and all AGP2013
+polygons. Since 48 AGPIL polygons occur in more than one split (12,435
+distinct of 12,483), we exclude every test polygon whose hash occurs in
+train or dev.
+
+\subsection{Evaluation Sets and Models}\label{sec:4-3}
+
+The polygon sets on which every result is scored are defined in
+Table~\ref{tab:7}. The test set \(\mathcal{T}\) is restricted to the
+five core families (rand, random, randsimple, simple, min). We leave out
+the von Koch families since their fractal boundary makes the
+full-coverage optimum many times what 99\% coverage needs. Hence, the
+guard ratio at the 99\% cut stops measuring placement there. We leave
+out the fat family since each of its polygons has a one-guard optimum.
+All three remain in the released benchmark. Comparing placement orders
+needs the coverage after every guard of every ordering, up to full
+coverage, which is too expensive for the whole test set. These
+comparisons, the matched optimum and every quantity that needs coverage
+along a sequence use the subsample \(\mathcal{T}_{366}\).
+
+\begin{table}[!t]\caption{Evaluation sets. Every polygon in them has a closed point optimum.}\label{tab:7}\centering\hyphenpenalty=10000\exhyphenpenalty=10000 \small\begin{tabular}{@{}>{\RaggedRight\arraybackslash}p{\dimexpr 0.310\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.180\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.510\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+set & polygons & definition\tabularnewline
+\midrule
+
+test set \(\mathcal{T}\) & 1,819 & AGPIL test polygons of the five core families that do not occur in train
+or dev\tabularnewline
+test subsample \(\mathcal{T}_{366}\) & 366 & the polygons of \(\mathcal{T}\) among every 5th AGPIL test polygon by
+file name\tabularnewline
+large (core) & 282 & AGPIL large split, core families, \(n\) = 600--2,250\tabularnewline
+gB & 52 & every 5th polygon by file name, held out from fine-tuning\tabularnewline
+gD-ortho & 55 & every 5th polygon by file name, held out from fine-tuning\tabularnewline
+gD-simple & 56 & polygons with 500 and 1,000 vertices, never used for training\tabularnewline
+Tvrđa & 1 & real map with 339 vertices and 33 holes, never used for training\tabularnewline
+Salzburg & 400 & 100 polygons in each of four classes, \(n\) = 20--198, never used for
+training\tabularnewline
+\bottomrule
+\end{tabular}\end{table}
+
+\emph{Configuration.} The network has \(L = 5\) message-passing blocks,
+four attention heads and width \(d = 96\). Every \(\phi\) has hidden
+width \(d\) except \(\phi_{\mathrm{ff}}\) in the attention block, whose
+hidden width is \(2d\). The clip constant is \(\kappa = 10\). In all,
+the network has about 450,000 parameters. None of these values was
+tuned.
+
+\emph{Models.} We refer to the model of Section~\ref{sec:3-2} trained as in
+Section~\ref{sec:3-3} as the \emph{main policy}. It reads both distance terms
+of \(z_t\) and is trained with per-step credit. The main policy is
+trained with five seeds (1234, 11, 22, 33, 44) and reported after 400
+epochs. In some comparisons, the same five seeds are used after 200
+epochs, which is stated where it applies. Where an experiment needs a
+single model, we use the main policy with seed 1234 after 200 epochs,
+which we call the \emph{seed-1234 policy}. Single-query inference
+(Section~\ref{sec:4-4}) is applied to this policy, and the fine-tuning starts
+from it. Each run of Table~\ref{tab:4} is compared with it, and is a
+single run unless its row says otherwise. Note that the seed-1234 policy
+is not our best model, since its continuation to 400 epochs places
+better (Table~\ref{tab:4}). Hence, every placement result obtained with
+it comes from the weaker of the two models.
+
+The remaining experiments use three seeds (1234, 11, 22). These are the
+stop heads (Section~\ref{sec:4-4}), the positive control with \(\tau = 0.99\)
+(Section~\ref{sec:5-2}), the fine-tuning and the \emph{vertex-restricted arm}.
+The vertex-restricted arm is the main configuration with the position
+head confined to the triangle corners (Section~\ref{sec:3-1}). It is trained
+for 200 epochs and scored against the point-guard and the vertex-guard
+optimum.
+
+\emph{Implementation details.} The policy is trained on the 8,858 train
+polygons that have a closed point optimum. We use Adam with learning
+rate \(10^{-4}\) and gradient clipping at 1.0. A batch has 32 polygons
+of similar triangle count. The cap on a rollout (Section~\ref{sec:3-1}) is
+\(0.34\,T + 2\) guards, which exceeds the bound on the optimum for every
+\(n\) and \(h\). The learning rate is constant. Training for 200 epochs
+takes about 4.7 hours on one RTX 2080 SUPER GPU, whereas the oracle,
+AGSol and the ILPs run on CPU.
+
+For fine-tuning, the seed-1234 policy is trained for 50 further epochs
+with learning rate \(5\times10^{-5}\). The training polygons are the gB
+and gD-ortho polygons that are not held out (Table~\ref{tab:7}). The
+stop head of Section~\ref{sec:4-4} is trained on the frozen policy. For every
+training polygon, we decode the greedy rollout of the policy with the
+end-of-sequence action disabled, up to the same cap. Every state along
+the rollout is one training example. Its label is 1 if the guards placed
+so far reach 99\% witness coverage and 0 otherwise. The stop head is
+trained by binary cross-entropy with Adam at learning rate \(10^{-3}\)
+for 8 epochs. One epoch of the stop head takes 35 s.
+
+\subsection{Measures}\label{sec:4-4}
+
+Every method that we compare, Fisk's coloring aside, builds an ordered
+sequence \(S = (g_1, g_2, \dots)\) one guard at a time. A method that
+stops early uses few guards and covers little. Thus, the guard ratio and
+the pass rate of Section~\ref{sec:2} move together, and a guard count is
+meaningful only with the stop at which it was taken. We use three stops.
+
+\begin{enumerate}
+\item
+  The \emph{own stop} \(k_{\mathrm{own}}(S)\) is where the policy ends
+  the sequence with its end-of-sequence action. It uses no visibility.
+\item
+  The \emph{oracle cut} \(k_t(S)\) is the shortest prefix that reaches a
+  coverage target \(t\),
+  \begin{equation}k_t(S) = \min\{k : \mathrm{cov}(\{g_1, \dots, g_k\}) \ge t\}.\label{eq:cut}\end{equation}
+  The cut uses visibility. Hence, it scores the order and ignores where
+  the policy stopped. So that the prefix of (\ref{eq:cut}) always exists, the
+  sequence is decoded for the cut with the end-of-sequence action
+  disabled until every triangle holds a guard.
+\item
+  The \emph{stop head} \(k_\theta(S)\) is a supervised stop (Section~\ref{sec:5-3}), i.e.~a probe of the frozen policy state (Section~\ref{sec:1-1}). It is a two-layer perceptron (\(3d \to d \to 1\)) on
+  the decoder context \(q_k\) and the max- and mean-pooled embeddings
+  \(\delta_t\) of the dynamic features, trained on the frozen policy
+  (Section~\ref{sec:4-3}). It estimates the probability \(\hat p_j\) that the
+  first \(j\) guards reach 99\% witness coverage, and stops at the first
+  \(j\) with \(\hat p_j \ge \theta\), or at the cap if there is none.
+\end{enumerate}
+
+In \(k_t\) and \(k_\theta\), the subscripts are a coverage target and a
+threshold, not the triangle index and the network parameters of
+Section~\ref{sec:3}. In (\ref{eq:cut}), \(\mathrm{cov}\) is either of the two coverages of
+Section~\ref{sec:2}, and we speak of the \emph{exact cut} and the \emph{witness
+cut} accordingly. Visibility polygons come from CGAL \cite{cgal2024}
+(triangular expansion, exact predicates). Their union and its area are
+taken in double precision. Hence, coverage 1.0 means coverage to within
+about \(10^{-7}\) of the area.
+
+A constructive order can place a guard that later guards make
+unnecessary. We therefore apply \emph{removal} to a finished guard set, as Amit et al.~\cite{amit2010} do after their greedy, the same for every method. Removal computes the visibility polygon of
+each guard in the set once and walks the guards from the last placed to
+the first. It deletes a guard whenever the union of the remaining
+visibility polygons has the same area as the union of all of them, to
+within the oracle's resolution. We call the deleted guards
+\emph{redundant}. We pool redundancy over a set of polygons as the
+number of redundant guards divided by the number of guards placed, both
+summed over the set. Cutting the sequence at the exact 99\% cut and then
+applying removal is \emph{single-query inference}. The policy is decoded
+without visibility and with the end-of-sequence action disabled. One
+\emph{coverage query} then computes visibility once, for the finished
+sequence (one visibility polygon per guard up to the cut), to cut it and
+to remove redundant guards (Fig.~\ref{fig:3}).
+
+\begin{figure*}[!t]\centering\includegraphics{fig3.pdf}
+\caption{One test polygon: representation (Section~\ref{sec:3-1}), placement order and stops of Section~\ref{sec:4-4} ($n = 88$, $\mathrm{OPT}_{\mathrm{PG}} = 12$). (a) Constrained Delaunay triangulation (gray) and dual graph (orange). (b) Hop distance of every triangle to the triangle of the first placed guard (star), and the candidate positions of that triangle (red, partly overlapping). (c) The policy's first 14 guards, numbered in placement order, against the 12 optimal guards. Orange: the 0.9\% of the area uncovered when the order is cut at 99\%. (d) Exact coverage of the first $k$ guards with three stops marked: own stop ($k = 12$, coverage 98.3\%), oracle cut at 99\% ($k = 14$, 13 after removal), oracle cut at 100\% ($k = 27$, 14 after removal). The order needs 14 guards for the first 99\% of the area and 13 more for the last 1\%.}\label{fig:3}\end{figure*}
+
+We compare the policy's order with orderings that see only the
+triangulation. \emph{Hop farthest-point sampling} (hop-FPS) starts at
+the triangle whose largest hop distance to the others is smallest and
+then takes the triangle farthest in dual-graph hops from all triangles
+taken so far, with ties broken by the larger area. \emph{Euclidean
+farthest-point} sampling does the same with the distance between
+centroids. Both place the guard at the candidate \((1,2,2)/5\) near the
+centroid. In the variant \emph{at a corner}, they place it at a corner
+of the triangle that is not yet used, i.e.~at a reflex vertex of \(P\)
+if the triangle has one and otherwise at its largest angle.
+\emph{Reflex-first hop-FPS} first places a guard at every reflex vertex,
+in the hop-FPS order of their triangles, and then continues as hop-FPS.
+\emph{Random triangles} is the mean of five random orders with the guard
+near the centroid, and the last ordering is the untrained network.
+Greedy with visibility picks at each step the candidate that covers the
+most uncovered witnesses. It is scored under the same exact cut and
+removal as the policy. Where it covers all witnesses before the exact
+cut is reached (39\% of the polygons of \(\mathcal{T}_{366}\)), the
+order is extended by candidates that see the largest region still
+uncovered. Fisk's three-coloring gives a guard set, not an order, that
+covers the polygon.
+
+One more reference is needed since \(\mathrm{OPT}_{\mathrm{PG}}\) is the
+optimum for full coverage while the cut stops at 99\%. The \emph{matched
+optimum} \(k^{\ast}_t\) is the fewest positions of the policy's own
+candidate set (Section~\ref{sec:3-1}) that see a fraction \(t\) of the 1,000
+witnesses. This is a partial set cover that we solve by integer
+programming on every polygon of \(\mathcal{T}_{366}\). At \(t = 0.99\),
+it averages \(0.71\,\mathrm{OPT}_{\mathrm{PG}}\) and on no polygon
+exceeds \(\mathrm{OPT}_{\mathrm{PG}}\) (maximum 1.00). It is the optimum
+of the candidate-and-witness problem, not a certified 99\%-area optimum.
+Its guard sets cover 97.7\% of the area on average and reach 99\% of the
+area on 7\% of the polygons. Hence, the ratio to it is likely to
+overstate the distance from a 99\%-area optimum.
+
+Unless a caption says otherwise, the own stop, the stop head and
+single-query inference are computed on the 1,819 test polygons with
+exact coverage. The oracle cut that scores placement order is computed
+on \(\mathcal{T}_{366}\) with witness coverage, and redundancy is pooled
+over \(\mathcal{T}_{366}\) at the own stop with exact coverage. On
+\(\mathcal{T}_{366}\), the seed-1234 policy needs
+\(1.116\,\mathrm{OPT}_{\mathrm{PG}}\) at the witness cut. At the exact
+cut, it needs \(1.127\,\mathrm{OPT}_{\mathrm{PG}}\) on
+\(\mathcal{T}_{366}\) and on the 1,819 test polygons. The \(p\)-values
+are from Wilcoxon signed-rank tests on paired guard counts and are not
+corrected for the number of tests.
+
+\section{Results}\label{sec:5}
+
+The policy learns where guards go (Section~\ref{sec:5-1}). It learns only
+roughly how many, and its stop sits where the reward puts it
+(Section~\ref{sec:5-2}). The geometry-only stop has a price, which a supervised
+stop head and a single coverage query make explicit (Section~\ref{sec:5-3}). A
+transfer check follows (Section~\ref{sec:5-4}). The defaults of Sections~\ref{sec:4-3}
+and~\ref{sec:4-4} apply.
+
+\begin{table*}[!t]\caption{Placement orders under the oracle cut on $\mathcal{T}_{366}$: guard ratio at 99\% witness coverage against the full-coverage optimum and against the matched optimum $k^{\ast}_{0.99}$ of Section~\ref{sec:4-4} (the fewest positions of the candidate set that see 99\% of the witnesses), and guard ratio at full witness coverage. $\pm$ is the standard deviation across seeds. Single runs have none. The hand-crafted orderings and Fisk's coloring have no seed.}\label{tab:2}\centering\hyphenpenalty=10000\exhyphenpenalty=10000 \small\begin{tabular}{@{}>{\RaggedRight\arraybackslash}p{\dimexpr 0.490\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.181\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.174\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.156\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+placement order & \(k_{0.99}/\mathrm{OPT}_{\mathrm{PG}}\) & \(k_{0.99}/k^{\ast}_{0.99}\) & \(k_1/\mathrm{OPT}_{\mathrm{PG}}\)\tabularnewline
+\midrule
+
+\multicolumn{4}{@{}l}{\emph{learned policy}}\tabularnewline
+\hspace*{1em}main policy, five seeds, 400 epochs & 1.087~\(\pm\)~0.019 & 1.53~\(\pm\)~0.03 & 3.23~\(\pm\)~0.36\tabularnewline
+\hspace*{1em}main policy, five seeds, 200 epochs & 1.118~\(\pm\)~0.012 & 1.58~\(\pm\)~0.02 & 2.84~\(\pm\)~0.30\tabularnewline
+\hspace*{1em}vertex-restricted arm, three seeds, 200 epochs\(^{1}\) & 1.118~\(\pm\)~0.015 & 1.47~\(\pm\)~0.02 & 2.45~\(\pm\)~0.12\tabularnewline
+\midrule\multicolumn{4}{@{}l}{\emph{ablations of the seed-1234 policy, 200 epochs}}\tabularnewline
+\hspace*{1em}seed-1234 policy (reference) & 1.116 & 1.57 & 2.59\tabularnewline
+\hspace*{1em}without the Euclidean distance in \(z_t\) & 1.118 & 1.58 & 2.73\tabularnewline
+\hspace*{1em}without the hop distance in \(z_t\) & 1.235 & 1.74 & 3.07\tabularnewline
+\hspace*{1em}without both & 1.307 & 1.85 & 3.18\tabularnewline
+\hspace*{1em}without per-step credit & 1.117 & 1.58 & 2.30\tabularnewline
+\midrule\multicolumn{4}{@{}l}{\emph{hand-crafted orderings and the untrained network, on the same
+triangulation}}\tabularnewline
+\hspace*{1em}hop-FPS & 2.251 & 3.17 & 3.21\tabularnewline
+\hspace*{1em}hop-FPS at a corner & 1.561 & 2.20 & 2.22\tabularnewline
+\hspace*{1em}reflex-first hop-FPS & 2.541 & 3.59 & 3.03\tabularnewline
+\hspace*{1em}Euclidean farthest-point & 2.424 & 3.43 & 3.85\tabularnewline
+\hspace*{1em}Euclidean farthest-point at a corner & 1.892 & 2.67 & 2.81\tabularnewline
+\hspace*{1em}random triangles & 3.505 & 4.95 & 4.78\tabularnewline
+\hspace*{1em}untrained network & 3.533 & 4.99 & 4.81\tabularnewline
+\midrule\multicolumn{4}{@{}l}{\emph{reference}}\tabularnewline
+\hspace*{1em}Fisk's coloring\(^{2}\) & --- & --- & 2.207\tabularnewline
+\bottomrule
+\end{tabular}\par\smallskip{\footnotesize\raggedright \(^{1}\) Matched optimum over the vertex set. Against the vertex-guard
+optimum the arm needs \(1.014 \pm 0.014\) at 99\% and \(2.22 \pm 0.11\)
+at full coverage (mean
+\(\mathrm{OPT}_{\mathrm{PG}}/\mathrm{OPT}_{\mathrm{VG}}\) 0.908 on
+\(\mathcal{T}_{366}\)). Fisk's coloring needs 2.00 times the
+vertex-guard optimum. \(^{2}\) Fisk's coloring covers the polygon by
+construction. Its witness coverage is 1 on every polygon but one, where
+the oracle returns an incomplete visibility polygon for one vertex.\par}\end{table*}
+
+\subsection{The Policy Learns Where Guards Go, for 99\% Coverage}\label{sec:5-1}
+
+\emph{The result.} At the 99\% witness cut, the five 400-epoch policies
+need \(1.087 \pm 0.019\) times the point-guard optimum, whereas the best
+hand-crafted ordering, hop-FPS at a corner, needs 1.56 times the optimum
+and a random order more than three times (Table~\ref{tab:2}). The corner
+matters, since hop-FPS near the centroid needs 2.25 times. On 35\% of
+the polygons, the 400-epoch policies use fewer guards than the
+full-coverage optimum. This is possible since the target is below full
+coverage. Against the matched optimum of Section~\ref{sec:4-4}, the policy
+needs about one and a half times the optimum of the 99\% problem
+(Table~\ref{tab:2}). The mean hides a family effect. The policy needs
+1.03 times the full-coverage optimum on rand (294 polygons of
+\(\mathcal{T}_{366}\)) and 1.06 on random (27), against 1.45 on
+randsimple (28) and 1.46 on simple (15).
+
+\emph{Why 99\%.} The witnesses that the learned order leaves uncovered
+lie near reflex vertices. On \(\mathcal{T}_{366}\), we cut each order at
+99\% witness coverage and rank every uncovered witness among the
+polygon's 1,000 witnesses by its distance to the nearest reflex vertex.
+Those that the learned order leaves sit in the 26th percentile of that
+distance on average. Those that a random order leaves sit in the 44th,
+close to typical points of the polygon. These measurements are for the
+400-epoch continuation of the seed-1234 policy and for random triangles.
+At full coverage, the ranking of the orderings changes. The 400-epoch
+policies, which place best at 99\%, need 3.23 times the optimum there.
+This is behind hop-FPS at a corner, reflex-first hop-FPS and their own
+200-epoch checkpoints (Table~\ref{tab:2}). Hence, the full-coverage
+count measures how well an order finds the last small uncovered regions
+rather than how well it places guards. We therefore score placement at
+99\% and treat the last percent separately (Section~\ref{sec:5-3}). We fixed
+the 99\% criterion before any policy was trained. The reflex-distance
+measurements came afterward.
+
+\emph{Which inputs matter.} We retrained the main policy with seed 1234
+for 200 epochs without the Euclidean distance term of \(z_t\), without
+the hop distance term and without both (Table~\ref{tab:2}). Without the
+hop distance, the policy loses twelve points of guard ratio at the cut
+(one point is 0.01). Its own stop also passes on fewer polygons at an
+almost unchanged guard ratio (Table~\ref{tab:4}), i.e.~the same number
+of guards covers less. Without the Euclidean distance, it loses a fifth
+of a point, which is within the spread across seeds. A possible reason
+is that two triangles can be close in the plane and far apart inside the
+polygon. The Euclidean distance ignores this and the hop distance does
+not. Even without both distance terms, the policy needs fewer guards
+than every hand-crafted ordering. Hence, most of its advantage comes
+from what the encoder reads from the triangulation, not from the
+distance terms.
+
+\emph{Vertex guards.} Confining the position head to the triangle
+corners does not worsen placement. At the 99\% cut, the three
+vertex-restricted seeds need as many guards as the five 200-epoch main
+seeds (Table~\ref{tab:2}). Against the vertex-guard optimum, this is
+1.01 times the optimum. Nor does the restriction improve the stop
+(Section~\ref{sec:5-2}).
+
+\emph{Other coverage targets.} The advantage of the learned order over
+the hand-crafted orderings is not limited to the 99\% target. We applied
+the oracle cut at five targets from 90\% to 99.5\% witness coverage. At
+each of them, the best hand-crafted ordering needs 1.2 to 1.4 times as
+many guards as the learned order (Fig.~\ref{fig:4}). By construction,
+the factor is the same against the matched optimum of each target. The
+learned order loses its advantage only at full coverage. There, Fisk's
+coloring and hop-FPS at a corner need the fewest guards
+(Table~\ref{tab:2}).
+
+\begin{figure*}[!t]\centering\includegraphics{fig4.pdf}
+\caption{Guard ratio of each placement order at six coverage targets. (a) Under the oracle cut at witness coverage $t$ on $\mathcal{T}_{366}$, against the full-coverage optimum. (b) The same guard counts against the matched optimum $k^{\ast}_t$ of Section~\ref{sec:4-4}, which is 0.45, 0.55, 0.65, 0.71, 0.76 and 0.86 times $\mathrm{OPT}_{\mathrm{PG}}$ at the six targets. At $t = 1$, it is the optimum for the 1,000 witnesses, not for the area. The six targets are evenly spaced on the axis and not to scale. The learned policy is the mean of the five 400-epoch seeds with a $\pm$ sd band. The other six orderings are those of Table~\ref{tab:2}, and the line labels of panel (b) also hold for panel (a).}\label{fig:4}\end{figure*}
+
+\subsection{The Policy Learns Only Roughly How Many: The Stop Sits Where the Reward Puts It}\label{sec:5-2}
+
+At its own stop, with no visibility computed, the main policy misses the
+99\% target on a quarter to a third of the test polygons, depending on
+training length (five-seed rows of Table~\ref{tab:4}). Longer training
+lowers both the guard ratio and the pass rate. The misses are small. On
+the polygons that miss, the median exact coverage is 98.5--98.7\% for
+every seed and training length, and the coverage at the own stop varies
+over the test polygons with a standard deviation of about one percent
+(coverage sd in Table~\ref{tab:4}). The shortfall is not an effect of
+scoring exact coverage. Against the 99\% witness target of the reward,
+the five 200-epoch policies pass on 75\% of the polygons of
+\(\mathcal{T}_{366}\), against 73\% under exact coverage.
+
+\begin{table*}[!t]\caption{The policy's own stop in every run. The first three columns are at the own stop with exact coverage on the 1,819 test polygons: guard ratio, pass rate and the standard deviation over polygons of the coverage (coverage sd, a fraction). The last two columns are on $\mathcal{T}_{366}$: guard ratio at the oracle cut at 99\% witness coverage, and redundancy, i.e. the pooled share of the guards at the own stop that removal (Section~\ref{sec:4-4}) deletes without loss of coverage. In the positive-control rows, the decoder also reads the witness coverage so far, as it is (unscaled) or as $\tanh(100\,(\mathrm{cov}_W - 0.99))$ (scaled). Every run uses seed 1234 and 200 epochs unless its row says otherwise. $\pm$ is the standard deviation across seeds, and coverage sd is then the mean over seeds. A dash marks a value that was not computed.}\label{tab:4}\centering\hyphenpenalty=10000\exhyphenpenalty=10000 \small\begin{tabular}{@{}>{\RaggedRight\arraybackslash}p{\dimexpr 0.294\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.167\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.105\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.117\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.176\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.141\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+run & \(k_{\mathrm{own}}/\mathrm{OPT}_{\mathrm{PG}}\) & pass rate (\%) & coverage sd & \(k_{0.99}/\mathrm{OPT}_{\mathrm{PG}}\) & redundancy (\%)\tabularnewline
+\midrule
+
+\multicolumn{6}{@{}l}{\emph{main policy}}\tabularnewline
+\hspace*{1em}five seeds, 200 epochs & 1.177~\(\pm\)~0.035 & 74~\(\pm\)~5 & 0.008 & 1.118~\(\pm\)~0.012 & ---\tabularnewline
+\hspace*{1em}five seeds, 400 epochs & 1.075~\(\pm\)~0.019 & 68~\(\pm\)~5 & 0.010 & 1.087~\(\pm\)~0.019 & ---\tabularnewline
+\hspace*{1em}seed-1234 policy & 1.213 & 79 & 0.009 & 1.116 & 14\tabularnewline
+\hspace*{1em}seed 1234, 400 epochs & 1.094 & 70 & 0.008 & 1.068 & 10\tabularnewline
+\midrule\multicolumn{6}{@{}l}{\emph{reward}}\tabularnewline
+\hspace*{1em}reward target \(\tau = 1.0\) & 1.535 & 94 & 0.007 & 1.176 & 26\tabularnewline
+\hspace*{1em}reward target \(\tau = 0.999\) & 1.489 & 95 & 0.007 & 1.163 & 23\tabularnewline
+\hspace*{1em}shortfall weight \(\rho = 10\) & 1.345 & 89 & 0.008 & 1.153 & 19\tabularnewline
+\hspace*{1em}shortfall weight \(\rho = 1\) & 1.018 & 39 & 0.011 & 1.121 & 6\tabularnewline
+\midrule\multicolumn{6}{@{}l}{\emph{objective}}\tabularnewline
+\hspace*{1em}REINFORCE objective & 1.153 & 44 & 0.007 & 1.244 & 7\tabularnewline
+\hspace*{1em}without per-step credit & 1.199 & 75 & 0.008 & 1.117 & ---\tabularnewline
+\midrule\multicolumn{6}{@{}l}{\emph{action space}}\tabularnewline
+\hspace*{1em}removal action\(^{1}\) & 1.032 & 50 & 0.023 & --- & 5\tabularnewline
+\hspace*{1em}vertex-restricted, three seeds & 1.109~\(\pm\)~0.011 & 64~\(\pm\)~0.5 & 0.010 & 1.118~\(\pm\)~0.015 & 10\tabularnewline
+\midrule\multicolumn{6}{@{}l}{\emph{state (distance terms of \(z_t\))}}\tabularnewline
+\hspace*{1em}without Euclidean distance & 1.181 & 79 & 0.008 & 1.118 & ---\tabularnewline
+\hspace*{1em}without hop distance & 1.237 & 62 & 0.009 & 1.235 & ---\tabularnewline
+\hspace*{1em}without both distances & 1.179 & 45 & 0.010 & 1.307 & ---\tabularnewline
+\midrule\multicolumn{6}{@{}l}{\emph{positive control, covered fraction as an input (not
+geometry-only)}}\tabularnewline
+\hspace*{1em}unscaled input\(^{2}\), \(\tau = 0.99\) & 1.186 & 73 & 0.006 & 1.126 & 13\tabularnewline
+\hspace*{1em}unscaled input, \(\tau = 0.999\) & 1.454 & 94 & 0.006 & 1.163 & 22\tabularnewline
+\hspace*{1em}scaled input, \(\tau = 0.999\) & 1.404 & 98.5 & 0.002 & 1.270 & 15\tabularnewline
+\bottomrule
+\end{tabular}\par\smallskip{\footnotesize\raggedright \(^{1}\) The seed-1234 policy continued for 200 further epochs with the
+removal action and without per-step credit. The removal action is an
+action of the policy and not the removal of Section~\ref{sec:4-4}. The oracle
+cut does not apply to it. \(^{2}\) This row is seed 1234. The other two
+seeds of this run have guard ratios 1.19 and 1.10 at pass rates of 68\%
+and 59\%.\par}\end{table*}
+
+\emph{Why the stop falls short.} The reward (\ref{eq:reward}) does not ask for the
+target on every polygon. Below the reward target \(\tau\), coverage
+enters (\ref{eq:reward}) with weight \(1 + \rho\) and a guard costs \(\lambda/n\).
+Hence, an additional guard raises the reward only if its gain in witness
+coverage satisfies
+\begin{equation}\Delta\mathrm{cov}_W > \frac{\lambda}{(1+\rho)\,n} = \frac{0.25}{n}.\label{eq:breakeven}\end{equation}
+We call this threshold the break-even. For the median polygon of
+\(\mathcal{T}_{366}\) (\(n = 179\)), it is 0.14\% of the witnesses,
+i.e.~more than one of the 1,000 witnesses. The cut of the learned order
+with the highest reward stays below the 99\% target on 42\% of the
+polygons of \(\mathcal{T}_{366}\) (mean of the five 200-epoch policies),
+and about two thirds of the misses of the own stop fall on such
+polygons. Hence, a policy that stops slightly short of 99\% coverage
+does what the reward asks. Without the coverage in its state, the policy
+places more guards than this cut and misses less often. Its own stop
+also sits at a peak of the mean reward, i.e.~one guard more or one guard
+fewer on every polygon lowers it for each of the five policies. Two runs
+of Table~\ref{tab:4} change the weight \(\rho\) of the shortfall
+penalty. This moves the break-even, and the stop moves with it. With
+\(\rho = 10\), the break-even of the median polygon falls below one
+witness, and the pass rate rises by ten percentage points against the
+seed-1234 policy. With \(\rho = 1\), the break-even doubles, and the
+pass rate falls by forty (Table~\ref{tab:4}). Likewise, a placed guard
+that contributes less than the break-even is worth deleting. In a
+further run, a removal action lets the policy delete a guard by
+selecting its triangle again, without visibility. Against seed 1234
+after 400 epochs, which has the same training length, this run places
+fewer guards and passes on fewer polygons (Table~\ref{tab:4}).
+
+\emph{Changes of the reward, the objective and the action space.} A
+policy can always pass more often by placing more guards. Hence, a
+higher pass rate alone does not show a better stop. We compare each run
+with the stop head of Section~\ref{sec:4-4}, which is trained on the seed-1234
+policy and also computes no visibility (Section~\ref{sec:5-3}). We say that a
+run repairs the stop if its pass rate is close to 100\% and it places no
+more guards than the stop head needs for the same pass rate. The
+comparison includes the placement, since a retrained policy has its own
+order. No change of the reward, the objective or the action space does
+this (Table~\ref{tab:4}, Fig.~\ref{fig:5}). A higher reward target
+(\(\tau = 0.999\) or \(\tau = 1.0\)) and a higher shortfall weight
+(\(\rho = 10\)) raise the pass rate, but with more guards than the stop
+head needs. With the higher reward target, the policy passes on about
+95\% of the polygons at a guard ratio of about 1.5, and removal
+(Section~\ref{sec:4-4}) can delete a quarter of its guards without loss of
+coverage. The remaining runs do not raise the pass rate above that of
+the seed-1234 policy.
+
+We also trained with REINFORCE \cite{williams1992} in place of the
+preference loss (\ref{eq:po}). REINFORCE weights each rollout by its reward minus
+the mean reward of the rollouts of the same polygon. Hence, it uses the
+size of the reward differences, whereas the preference loss uses only
+their ranking. At its own stop, this run places fewer guards than the
+seed-1234 policy, but only because it stops earlier, and its pass rate
+is far lower. At equal coverage, i.e.~at the oracle cut, it needs more
+guards (Table~\ref{tab:4}). Hence, the shortfall does not come from the
+ranking loss.
+
+\emph{Positive control.} The state carries no coverage (Section~\ref{sec:3-2}).
+To test whether the stop fails for that reason, we let the decoder
+context also read, at every step, the fraction of the witnesses covered
+so far. It is the witness coverage of the cache of Section~\ref{sec:3-3}, in
+training and at inference. The runs with this input are a positive
+control. They are not geometry-only. The input has two forms. The
+unscaled form is \(\mathrm{cov}_W\) itself. The scaled form is
+\(\tanh(100\,(\mathrm{cov}_W - 0.99))\), which shows the coverage near
+99\% at a usable scale. With the unscaled input and the original reward
+target \(\tau = 0.99\), the stop is not repaired. Three seeds trained
+from scratch have similar guard ratios and no higher pass rates than the
+main 200-epoch policies (Table~\ref{tab:4}, note 2). Two explanations
+are possible. The first is the reward, under which a guard that gains
+less than the break-even lowers the reward. The second is the form of
+the input, since the decisive range 0.98--1.00 takes up only 2\% of the
+range of the unscaled input.
+
+Two further runs with the stricter reward target \(\tau = 0.999\) partly
+separate the two explanations (seed 1234, Table~\ref{tab:4}). With the
+unscaled input, the policy has about the same guard ratio and pass rate
+as with \(\tau = 0.999\) alone. With the scaled input, the pass rate is
+98.5\% at a guard ratio of 1.404, whereas the stop head needs 1.53 for a
+98\% pass rate (Tables~\ref{tab:4} and \ref{tab:13}). Hence, this run
+repairs the stop. Its guard ratio at the oracle cut is fifteen points
+worse than that of the seed-1234 policy (Table~\ref{tab:4}). The scaled
+input under the original reward target was not tested.
+
+We did not test two other possible causes. The first is the sampling
+noise of the witnesses. With 1,000 witnesses, the standard error of the
+coverage estimate near 0.99 is about twice the break-even. The second is
+that the end-of-sequence logit reads no feature that estimates the
+uncovered area of the whole polygon. With these two causes left open,
+only the run with the scaled input and \(\tau = 0.999\) repaired the
+stop. Hence, the geometry-only state appears to lack a precise coverage
+signal, not the capacity to use one.
+
+\subsection{What the Stop Costs, and What One Coverage Query Recovers}\label{sec:5-3}
+
+No change of the reward, the objective or the action space repairs the
+stop (Section~\ref{sec:5-2}). We now measure what a stop without visibility
+costs. We use the stop head of Section~\ref{sec:4-4}, a small network on the state of the trained policy that computes no visibility. Read as a probe, it measures how well that state determines whether the target is reached. It predicts
+whether the guards placed so far reach 99\% coverage and stops once the
+prediction exceeds a threshold \(\theta\). Hence, a higher \(\theta\)
+gives a higher pass rate at more guards. We train one stop head on each
+of the 200-epoch policies with seeds 1234, 11 and 22. For seed 1234, the
+pass rate stays within 6 percentage points of \(\theta\) on the test
+set.
+
+\emph{The price.} Fig.~\ref{fig:5} plots the guard ratio of the stop
+head against its pass rate for seed 1234, with the range of the three
+seeds as a band, and Table~\ref{tab:13} gives the seed-1234 policy under
+each stopping rule. Over the three seeds, a 99\% pass rate needs
+44--56\% more guards than the exact 99\% cut, i.e.~than the fewest
+guards of the same order that reach 99\% coverage (Table~\ref{tab:13},
+note 2). Part of this price is due to the label. The head is trained on
+witness coverage, and for the seed-1234 policy the 99\% witness cut is
+shorter than the exact cut on 31\% of the polygons of
+\(\mathcal{T}_{366}\). The threshold for each pass rate is read off the
+test set itself. The last percentage points are the most expensive. The
+step from 98\% to 99\% needs about twice as many additional guards as
+the step from 90\% to 95\%.
+
+\emph{The learned stops against the stop head.} Fig.~\ref{fig:5} also
+shows the own stop of the runs of Section~\ref{sec:5-2}. A run above the curve
+needs more guards than the stop head for the same pass rate. The own
+stops of the 200-epoch policies and of the \(\rho = 1\) run lie within
+three points of guard ratio of the seed-1234 curve. Hence, the learned
+stop is about as efficient as the supervised one and only stops earlier.
+The three reward changes that raise the pass rate and the REINFORCE run
+lie 8 to 20 points above the curve. Retraining worsened their placement,
+whereas the stop head keeps the order of the seed-1234 policy and
+changes only the stop. Below the curve lie the 400-epoch policies, which
+place better, the removal action, which can delete guards, and the
+positive control with the scaled input, which reads the coverage.
+
+\begin{figure*}[!t]\centering\includegraphics{fig5.pdf}
+\caption{The price of a geometry-only stop (1,819 test polygons, exact coverage). The line is the stop head on the seed-1234 policy as the threshold $\theta$ varies, and the band is the range of seeds 1234, 11 and 22 at each pass rate. The circles are the own stop of the main policy, and the diamonds and squares are the reward, objective, removal-action and positive-control runs of Table~\ref{tab:4} with seed 1234. The stars reach a 100\% pass rate with one coverage query. The dashed line is the optimum. A run above the seed-1234 curve places more guards than the stop head for the same pass rate. Pass rates below 33\% are not shown.}\label{fig:5}\end{figure*}
+
+\begin{table}[!t]\caption{What the stop costs: guard ratio and pass rate of the seed-1234 policy's placement order under each stopping rule (1,819 test polygons, exact coverage). The last two rows are other orders.}\label{tab:13}\centering\hyphenpenalty=10000\exhyphenpenalty=10000 \small\begin{tabular}{@{}>{\RaggedRight\arraybackslash}p{\dimexpr 0.560\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.230\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.210\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+stopping rule & \(k/\mathrm{OPT}_{\mathrm{PG}}\) & pass rate (\%)\tabularnewline
+\midrule
+
+own stop & 1.213 & 79\tabularnewline
+stop head at a 90\% pass rate\(^{1}\) & 1.28 & 90\tabularnewline
+stop head at a 95\% pass rate\(^{1}\) & 1.37 & 95\tabularnewline
+stop head at a 98\% pass rate\(^{1}\) & 1.53 & 98\tabularnewline
+stop head at a 99\% pass rate\(^{1}\) \(^{2}\) & 1.73 & 99\tabularnewline
+oracle cut at 99\%, one visibility polygon per guard up to the cut & 1.127 & 100\tabularnewline
+oracle cut at 99\% followed by removal (single-query inference) & 1.054 & 100\tabularnewline
+Euclidean farthest-point at a corner, same cut and removal
+(\(\mathcal{T}_{366}\)) & 1.249 & 100\tabularnewline
+greedy with visibility, same cut and removal
+(\(\mathcal{T}_{366}\)) & 0.965 & 100\tabularnewline
+\bottomrule
+\end{tabular}\par\smallskip{\footnotesize\raggedright \(^{1}\) Interpolated linearly in pass rate between the thresholds of a
+sweep of \(\theta\) from 0.02 to 0.999 (Fig.~\ref{fig:5}). \(^{2}\)
+With seeds 11 and 22, the stop head at a 99\% pass rate needs 1.60 and
+1.72, against oracle cuts of 1.123 and 1.110. The premium quoted in the
+text is the mean per polygon of \(k_\theta/k_{0.99}\), minus one,
+i.e.~+56\%, +44\% and +55\% for seeds 1234, 11 and 22.\par}\end{table}
+
+\begin{table*}[!t]\caption{Out-of-distribution checks on the large split (282 core polygons) and on the four Salzburg classes (100 polygons each, $n = 20$–198). The first group is the guard ratio at the oracle cut at 99\% witness coverage, with the hand-crafted orderings, as in Table~\ref{tab:2}. The second group is the own stop of the seed-1234 policy with exact coverage, as in Table~\ref{tab:4}. The third group is single-query inference for the same policy, as in Table~\ref{tab:13}, and greedy with visibility under the same cut and removal. The last column repeats the in-distribution values, with the oracle cut and greedy with visibility on $\mathcal{T}_{366}$ and the rest on the 1,819 test polygons. $\pm$ is the standard deviation across seeds. Mean $\mathrm{OPT}_{\mathrm{PG}}/n$ is 0.14, 0.09, 0.06, 0.14, 0.15 and 0.14 in column order.}\label{tab:5}\centering\hyphenpenalty=10000\exhyphenpenalty=10000 \small\begin{tabular}{@{}>{\RaggedRight\arraybackslash}p{\dimexpr 0.262\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.080\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.132\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.132\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.132\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.132\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.132\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+ & large & sgrid & spert & r2opt & rgrow & AGPIL test\tabularnewline
+\midrule
+
+\multicolumn{7}{@{}l}{\emph{placement order at the oracle cut,}
+\(k_{0.99}/\mathrm{OPT}_{\mathrm{PG}}\)}\tabularnewline
+\hspace*{1em}learned policy\(^{1}\) & 1.34 & 1.05~\(\pm\)~0.01 & 1.18~\(\pm\)~0.06 & 1.46~\(\pm\)~0.02 & 1.76~\(\pm\)~0.12 & 1.09~\(\pm\)~0.02\tabularnewline
+\hspace*{1em}hop-FPS & 2.22 & 1.92 & 1.57 & 1.98 & 2.22 & 2.25\tabularnewline
+\hspace*{1em}hop-FPS at a corner & 1.60 & 1.27 & 1.63 & 1.51 & 1.54 & 1.56\tabularnewline
+\hspace*{1em}Euclidean farthest-point & 2.58 & 1.97 & 1.45 & 2.22 & 3.02 & 2.42\tabularnewline
+\hspace*{1em}reflex-first hop-FPS & 2.74 & 2.51 & 2.76 & 2.55 & 2.37 & 2.54\tabularnewline
+\hspace*{1em}random triangles & 3.75 & 2.61 & 2.12 & 3.45 & 3.81 & 3.50\tabularnewline
+\midrule\multicolumn{7}{@{}l}{\emph{own stop of the seed-1234 policy}}\tabularnewline
+\hspace*{1em}\(k_{\mathrm{own}}/\mathrm{OPT}_{\mathrm{PG}}\) & 1.80 & 1.04 & 1.68 & 1.13 & 1.16 & 1.21\tabularnewline
+\hspace*{1em}pass rate (\%) & 99 & 65 & 86 & 22 & 21 & 79\tabularnewline
+\midrule\multicolumn{7}{@{}l}{\emph{single-query inference,} \(k/\mathrm{OPT}_{\mathrm{PG}}\)}\tabularnewline
+\hspace*{1em}seed-1234 policy & 1.18 & 1.01 & 1.13 & 1.17 & 1.23 & 1.05\tabularnewline
+\hspace*{1em}greedy with visibility\(^{2}\) & 1.07 & 0.95 & 0.79 & 0.94 & 0.92 & 0.96\tabularnewline
+\bottomrule
+\end{tabular}\par\smallskip{\footnotesize\raggedright \(^{1}\) The five 400-epoch seeds, except on the large split, where it
+is the seed-1234 policy at 200 epochs (single run). \(^{2}\) On the
+large split, greedy with visibility covers all witnesses before the
+exact cut on every polygon, so every guard set includes the extension of
+Section~\ref{sec:4-4}.\par}\end{table*}
+
+\emph{Single-query inference.} One exact coverage query removes the
+price of the stop. Single-query inference (Section~\ref{sec:4-4}) decodes the
+policy without visibility and with the end-of-sequence action disabled.
+It then computes the visibility of the placed guards once, cuts the
+sequence where it reaches 99\% coverage and removes the redundant
+guards. For the seed-1234 policy, this gives 1.054 times the optimum,
+with every test polygon at 99\% coverage (Table~\ref{tab:13}), and the
+same value on \(\mathcal{T}_{366}\). Greedy with visibility, which
+computes visibility before every choice, needs 0.96 times the optimum on
+\(\mathcal{T}_{366}\) under the same cut and removal
+(Table~\ref{tab:13}). Hence, the policy needs about a tenth more guards,
+but it is faster. On \(\mathcal{T}_{366}\), single-query inference takes
+0.30 s per polygon on average and greedy with visibility 1.90 s (wall
+clock on one 12-core CPU for both methods, policy inference included,
+nothing precomputed). The reason is the number of visibility polygons.
+Before its first choice, greedy needs one per candidate or one per
+witness, whichever is cheaper, i.e.~about 900 per polygon, and the
+policy needs about 33. AGSol took 2.5 s at the median on the same
+polygons when the benchmark was built.
+
+This result holds for 99\% coverage. Under the same cut and removal on
+\(\mathcal{T}_{366}\), the best hand-crafted ordering, Euclidean
+farthest-point at a corner, needs 1.25 times the optimum
+(Table~\ref{tab:13}). At full coverage, single-query inference needs
+about 1.44 times the optimum on the test set, whereas the same ordering
+needs 1.33 on \(\mathcal{T}_{366}\), about as many guards as greedy with
+visibility.
+
+\subsection{Transfer: Placement Carries Over With a Class-Dependent Loss, the Stop Does Not}\label{sec:5-4}
+
+\begin{figure*}[!t]\centering\includegraphics{fig6.pdf}
+\caption{Transfer to polygons with holes and to the Tvrđa map, for a random order, the zero-shot policy, the fine-tuned policy and greedy with visibility. (a, b) Guard ratio at the exact 99\% cut followed by removal. (c, d) Guard ratio at the own stop of the two policies. The numbers under the bars give the coverage reached, as the share of polygons with at least 99\% coverage on the three families and as the coverage of the map. (e, f) Guard ratio at the exact 100\% cut followed by removal. Panels (b), (d) and (f) give guard counts. Each bar is the mean over the polygons of its set. For the fine-tuned policy, the bar is the mean of the three seeds and the dots are the seeds. The zero-shot policy is the seed-1234 policy at 200 epochs, gD-simple and the map were never trained on, and all coverage is exact.}\label{fig:6}\end{figure*}
+
+\emph{Size.} The polygons of the large split have three to eleven times
+as many vertices as the largest training polygon (Table~\ref{tab:6}). At
+the oracle cut, the seed-1234 policy needs about a fifth more guards
+than in distribution and fewer than every hand-crafted ordering
+(Tables~\ref{tab:2} and \ref{tab:5}). Single-query inference needs 1.18
+times the optimum. Size already matters inside the test set. On the 38\%
+of \(\mathcal{T}_{366}\) with more than 198 vertices, the largest
+training size, the seed-1234 policy needs 1.20 times the optimum at the
+exact cut, against 1.08 on the smaller polygons.
+
+\emph{Other generators.} To check that the placement result is not a
+property of the AGPIL generators, we evaluate on the 400 Salzburg
+polygons of Table~\ref{tab:7}, which come from the generators of Eder et
+al.~\cite{eder2020}. The four classes are orthogonal polygons cut
+from an aligned grid (sgrid), orthogonal grid polygons perturbed and
+smoothed by the same generator (spert), and random polygons on uniform
+points by the 2-opt (r2opt) and growth (rgrow) heuristics. On three of
+the four classes, the policy's order beats every hand-crafted ordering,
+by a class-dependent margin (Table~\ref{tab:5}). On rgrow, hop-FPS at a
+corner needs fewer guards than the policy. The policy does slightly
+better than in distribution on orthogonal grid polygons and loses most
+on the two random classes. Under single-query inference, it needs
+1.01--1.23 times the optimum.
+
+\emph{Polygons with holes and a real map.} The seed-1234 policy was
+trained on simple polygons only. We compare two versions of it on
+polygons with holes. The zero-shot version is the seed-1234 policy with
+unchanged weights. The fine-tuned version continues its training on gB
+and gD-ortho polygons. We fine-tune with three seeds. They all start
+from the seed-1234 policy and are therefore not independent training
+runs. We evaluate on the held-out gB and gD-ortho polygons, on the
+gD-simple family and on the Tvrđa map, none of which was used for
+training (Table~\ref{tab:7}). We first compare the two versions under
+single-query inference, i.e.~at the exact 99\% cut followed by removal,
+and turn to their own stop at the end of this section
+(Fig.~\ref{fig:6}).
+
+At 99\% coverage, the zero-shot policy lies between a random order and
+greedy with visibility on every set (Fig.~\ref{fig:6}(a) and~(b)). It needs
+1.21--1.34 times the optimum on the three families. Fine-tuning improves
+placement. Every fine-tuned seed needs fewer guards than the zero-shot
+policy on every set, including gD-simple and the map, which were never
+trained on. We test each seed against the zero-shot policy on the same
+polygons (Wilcoxon signed-rank test, Section~\ref{sec:4-4}). The gain is
+significant (\(p < 0.05\)) for every seed on every family, except one
+seed on gB. On gD-simple, it shrinks with size, and on its 1,000-vertex
+polygons only one seed is significant.
+
+Fine-tuning has two limits. First, the gain is small at full coverage.
+The fine-tuned policy stays close to the zero-shot policy and above
+greedy with visibility on every family (Fig.~\ref{fig:6}(e)). On the
+map, one fine-tuned seed needs one guard fewer than greedy with
+visibility (Fig.~\ref{fig:6}(f)), the only such case for a point-guard
+variant in this paper. Second, fine-tuning worsens placement on simple
+polygons. At the oracle cut on \(\mathcal{T}_{366}\), the three
+fine-tuned seeds need 1.22--1.27 times the optimum, against 1.116 before
+fine-tuning.
+
+The own stop does not transfer. The policy stops late on the large split
+and on the smoothed grid class, and it stops short on the two random
+classes and on orthogonal grid polygons (Table~\ref{tab:5}). On polygons
+with holes, the zero-shot policy places 1.59--1.77 times the optimum at
+its own stop and still misses the 99\% target on part of the polygons
+(Fig.~\ref{fig:6}(c)). Fine-tuning does not repair the stop. On average
+over the three seeds, the fine-tuned policy reaches the target at least
+as often, but it places more guards on every family. On the map, the
+zero-shot policy stops below the target, and the fine-tuned policy
+reaches it only on average (Fig.~\ref{fig:6}(d)).
+
+\section{Discussion}\label{sec:6}
+
+\emph{What ``learns where'' means.} The placement result measures how
+good a placement a policy can learn from the shape of the polygon alone.
+It holds for 99\% coverage. At full coverage, every learned policy needs
+more guards than hop-FPS at a corner and than Fisk's coloring
+(Table~\ref{tab:2}). The guard ratio divides a guard count at 99\%
+coverage by the optimum for full coverage. Hence, a ratio of one is not
+optimal for 99\% coverage. Against the matched optimum of
+Section~\ref{sec:4-4}, the policy is further from optimal, with the same
+advantage over the hand-crafted orderings (Table~\ref{tab:2}). The
+vertex-restricted arm needs as many guards at the 99\% cut and is about
+as far from its matched optimum, i.e.~neither result depends on the
+interior candidates. We do not claim a better solver. Greedy with
+visibility needs fewer guards than every learned variant on every
+polygon set on which it was run, with one exception at full coverage
+(Section~\ref{sec:5-4}). Single-query inference computes visibility only to cut
+the learned order and remove redundant guards, not to construct it
+(Table~\ref{tab:13}).
+
+\emph{What ``not how many'' means.} The same policy does not stop at the
+target. In Section~\ref{sec:5-2}, we trace this to the break-even of the reward
+and to the precise coverage signal that the state lacks, not to the
+capacity of the policy. Our runs do not fully separate the two, since
+the scaled coverage input was tested only with the strict reward target.
+On four in ten test polygons, the reward is highest for a cut of the
+learned order below the target. The positive control stops at the
+target, but it reads the oracle at every step. Hence, it is a diagnostic
+and not a method. In practice, the guard count comes from a coverage
+check or from a stop head with extra guards (Table~\ref{tab:13}).
+
+\emph{Limitations.} One generator family dominates training (rand, nine
+tenths of the training polygons, Section~\ref{sec:4-1}). Placement quality
+differs by family in distribution (Section~\ref{sec:5-1}) and by generator
+class out of distribution, where a hand-crafted ordering beats the
+policy on one class (Table~\ref{tab:5}). A model for several polygon
+classes should be trained on them together, which we did not test. The
+training polygons have at most 198 vertices. A certified optimum for
+99\% of the area, which would need exact visibility regions and an
+unrestricted candidate set, was not computed. The matched optimum of
+Section~\ref{sec:4-4} stands in for it. Witness coverage on 1,000 points is
+noisy near the target (Section~\ref{sec:5-2}). Most interventions were run with
+one seed, and the fine-tuning seeds share one parent (Section~\ref{sec:5-4}).
+
+\emph{Future work.} The two other possible causes of Section~\ref{sec:5-2}
+remain to be tested, i.e.~the sampling noise of the witnesses and the
+missing estimate of the uncovered area in the end-of-sequence logit. The
+same holds for the scaled coverage input under the original reward,
+which would also show whether the stop can be repaired without the
+placement loss of Section~\ref{sec:5-2}, and for a supervised stop target on
+the end-of-sequence logit, such as the label of the stop head
+(Section~\ref{sec:4-3}). Another direction is imitation, which distills the
+oracle-cut prefix or a greedy-with-visibility order into the policy by
+supervision \cite{ross2011} and supplies the stop as a label rather
+than through the reward. Supervision on optimal guard sets is harder,
+since such a set is in general not unique, for vertex and point guards
+alike, and the loss penalizes every optimum other than its label.
+
+\section{Conclusion}\label{sec:conclusion}
+
+We asked how much of a good guard placement the shape of a polygon
+determines before any visibility is computed. The answer differs for the
+two decisions of the policy, where the next guard goes and when to stop.
+Where the guards go can be learned from the shape alone. Below full
+coverage, a policy that reads only the triangulation and the occupied
+triangles orders guard placements better than every hand-crafted
+ordering on the same triangulation. Cut at 99\% coverage, its order
+needs about a tenth more guards than the full-coverage optimum.
+Zero-shot, this placement carries over to larger polygons and to other
+generators with a loss that depends on the polygon class. When to stop
+is learned only roughly. The policy stops where its reward puts it,
+short of the target on a quarter to a third of the test polygons, and no
+change of the reward, the training objective or the action space
+repaired the stop. In one run, giving the policy the covered fraction at
+a usable scale, together with a strict reward target, did. Hence, what
+the geometry-only state appears to lack is a precise coverage signal.
+
+In practice, the two decisions can be separated. The policy proposes the
+order of the guards without visibility. One exact coverage query then
+cuts the order at the target and removes the redundant guards. This
+gives 99\% coverage with 1.05 times the optimum, about a tenth more
+guards than greedy with visibility at a fraction of its visibility
+computations. The result holds for 99\% coverage. At full coverage, the
+learned order loses its advantage, and we do not claim a better solver
+than exact or visibility-based methods. The released benchmark pairs
+exact point-guard optima with vertex-guard optima for the same polygons,
+so that other methods can be scored against the same optima.
+
+\section*{Acknowledgment}
+This work was supported by the project ``Advanced Algorithms and Optimization Models Supported by Mathematical Theory -- OptimaAI'' (581-UNIOS-54), funded by the National Recovery and Resilience Plan of the Republic of Croatia.
+
+An AI-assisted tool (Claude, Anthropic) was used during manuscript preparation to improve the wording of the text, to format the manuscript, and to double-check the cited claims and facts. The authors reviewed all edits and take full responsibility for the content, accuracy, and integrity of the final manuscript.
+
+\section*{Data and Code Availability}
+The benchmark and the code described in Section~\ref{sec:4-2} will be made available at \url{https://github.com/dseverdi/AGNet} upon publication of this article. The polygon files are not redistributed.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\begin{IEEEbiographynophoto}{Domagoj \v{S}everdija} received the B.Sc. degree in mathematics and computer science from the Josip Juraj Strossmayer University of Osijek, Croatia, in 2007, and the Ph.D. degree in electrical engineering from the Faculty of Electrical Engineering, Computer Science and Information Technology Osijek, Josip Juraj Strossmayer University of Osijek, in 2013. Dr.~\v{S}everdija is currently an Assistant Professor with the School of Applied Mathematics and Informatics, Josip Juraj Strossmayer University of Osijek, and the Head of its Computer Science and Machine Learning Research Group, with research interests in combinatorial optimization, computational linguistics, natural language processing, and machine learning.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Jurica Maltar} received the B.S. degree in mathematics and the M.S. degree in mathematics and computer science from the Department of Mathematics, Josip Juraj Strossmayer University of Osijek, Croatia, in 2015 and 2017, respectively, and the Ph.D. degree in computer science from the Faculty of Electrical Engineering and Computing, University of Zagreb, Croatia, in 2023. Dr.~Maltar is currently a Postdoctoral Researcher with the School of Applied Mathematics and Informatics, Josip Juraj Strossmayer University of Osijek, with research interests in robotics, computer vision, and machine learning.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Juraj Beni\'{c}} received the B.S., M.S., and Ph.D. degrees in control theory and mechanical engineering from the Faculty of Mechanical Engineering and Naval Architecture, University of Zagreb, Croatia, in 2015, 2017, and 2022, respectively. Dr.~Beni\'{c} is currently an Assistant Professor with the School of Applied Mathematics and Informatics, Josip Juraj Strossmayer University of Osijek, with research interests in control theory, the Internet of Things, and fluid power.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Domagoj Matijevi\'{c}} received the B.S. degree in mathematics and computer science from the Department of Mathematics, Josip Juraj Strossmayer University of Osijek, Croatia, in 2001, the M.S. degree in computer science from Saarland University, Saarbr\"{u}cken, Germany, in 2002, and the Ph.D. degree in computer science from the Max Planck Institute for Computer Science, Saarbr\"{u}cken, in 2007. Dr.~Matijevi\'{c} is currently an Associate Professor with the School of Applied Mathematics and Informatics, Josip Juraj Strossmayer University of Osijek, and its Vice-Dean for Relations with Public Institutions and Industry, with research interests in machine learning and applied artificial intelligence, combinatorial and linear optimization, bioinformatics, computer vision, and natural language processing.
+\end{IEEEbiographynophoto}
+
+\EOD
+
+\end{document}
