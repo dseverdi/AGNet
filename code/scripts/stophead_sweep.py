@@ -5,7 +5,7 @@ Also the exact oracle cut (first prefix with exact cov >= tau) for the same orde
 import sys, os, time, argparse, csv, numpy as np, torch; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pgagp.config import DATASET_PATH, CACHE
 from pgagp.data.graph_dataset import GraphDataset, collate
-from pgagp.model.policy import PointGuardPolicy
+from pgagp.model.policy import PointGuardPolicy, arch_kwargs
 from pgagp.train.po_bt import to_dev
 from pgagp.geometry.polygon import read_pol
 from pgagp.oracle.visibility import VisibilityOracle
@@ -15,7 +15,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--ckpt", required=True); ap.add_argument("--split", default="test"); ap.add_argument("--level", type=int, default=3)
     ap.add_argument("--tau", type=float, default=0.99); ap.add_argument("--frac", type=float, default=0.45); ap.add_argument("--shard", default="0/1"); ap.add_argument("--tag", default=""); ap.add_argument("--limit", type=int, default=0); a = ap.parse_args()
     si, ns = map(int, a.shard.split("/")); dev = "cuda" if torch.cuda.is_available() else "cpu"; ck = torch.load(a.ckpt, map_location=dev, weights_only=False)
-    pol = PointGuardPolicy(P=ck["P"], use_hops=bool(ck.get("use_hops", False)), remove=bool(ck.get("remove", False)), cov_state=bool(ck.get("cov_state", False)), ce=True).to(dev); pol.load_state_dict(ck["model"]); pol.eval()
+    pol = PointGuardPolicy(P=ck["P"], **arch_kwargs(ck), use_hops=bool(ck.get("use_hops", False)), remove=bool(ck.get("remove", False)), cov_state=bool(ck.get("cov_state", False)), ce=True).to(dev); pol.load_state_dict(ck["model"]); pol.eval()
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from build_discvis import EXTRA
     files = EXTRA.get(a.split); ds = GraphDataset(a.split, level=a.level, limit=a.limit, files=files) if files else GraphDataset(a.split, level=a.level, limit=a.limit)
     polpath = {os.path.basename(f)[:-4]: f for f in (files or [])}

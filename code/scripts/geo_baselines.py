@@ -12,7 +12,7 @@ of the triangulation; simple polygons only; unordered, scored at its own size).
 import sys, os, json, argparse, csv, time, numpy as np, torch; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pgagp.config import DATASET_PATH, CACHE
 from pgagp.data.graph_dataset import GraphDataset, collate
-from pgagp.model.policy import PointGuardPolicy
+from pgagp.model.policy import PointGuardPolicy, arch_kwargs
 from pgagp.train.po_bt import vis_batch
 def _vk(pol, gs):   # extra rollout kwargs for coverage-state (positive-control) policies
     if not getattr(pol, 'cov_state', False): return {}
@@ -73,7 +73,7 @@ def fisk(P):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--ckpt", required=True); ap.add_argument("--split", default="test"); ap.add_argument("--stride", type=int, default=5); ap.add_argument("--limit", type=int, default=0); a = ap.parse_args()
     dev = os.environ.get("DEV", "cpu"); ck = torch.load(a.ckpt, map_location=dev, weights_only=False)
-    pol = PointGuardPolicy(P=ck["P"], use_hops=bool(ck.get("use_hops", False)), use_dist=bool(ck.get("use_dist", True)), remove=bool(ck.get("remove", False)), cov_state=bool(ck.get("cov_state", False)), cov_scale=float(ck.get("cov_scale", 0.0)), vertex_only=bool(ck.get("vertex_only", False))).to(dev); pol.load_state_dict(ck["model"]); pol.eval()
+    pol = PointGuardPolicy(P=ck["P"], **arch_kwargs(ck), use_hops=bool(ck.get("use_hops", False)), use_dist=bool(ck.get("use_dist", True)), remove=bool(ck.get("remove", False)), cov_state=bool(ck.get("cov_state", False)), cov_scale=float(ck.get("cov_scale", 0.0)), vertex_only=bool(ck.get("vertex_only", False))).to(dev); pol.load_state_dict(ck["model"]); pol.eval()
     torch.manual_seed(1234); unt = PointGuardPolicy(P=ck["P"], use_hops=bool(ck.get("use_hops", False))).to(dev).eval()
     ds = GraphDataset(a.split, level=3); sel = sorted(range(len(ds)), key=lambda j: ds[j].name)[::a.stride]; sel = [j for j in sel if ds[j].opt_pg > 0]
     if a.limit: sel = sel[:a.limit]

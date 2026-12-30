@@ -6,7 +6,7 @@ Saves a ce-style checkpoint usable by eval_policy.py --stop_thr and by scripts/s
 import sys, os, json, time, argparse, numpy as np, torch, torch.nn.functional as F; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pgagp.config import CACHE
 from pgagp.data.graph_dataset import GraphDataset, collate
-from pgagp.model.policy import PointGuardPolicy
+from pgagp.model.policy import PointGuardPolicy, arch_kwargs
 from pgagp.train.po_bt import vis_batch, to_dev
 
 def batches_of(ds, bs):
@@ -56,15 +56,17 @@ def sweep(rec, tau, thrs):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--init", required=True); ap.add_argument("--tag", required=True); ap.add_argument("--epochs", type=int, default=8)
     ap.add_argument("--tau", type=float, default=0.99); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--bs", type=int, default=32); ap.add_argument("--frac", type=float, default=0.34)
-    ap.add_argument("--level", type=int, default=3); ap.add_argument("--limit", type=int, default=0); ap.add_argument("--dev_limit", type=int, default=0); a = ap.parse_args()
+    ap.add_argument("--level", type=int, default=3); ap.add_argument("--limit", type=int, default=0); ap.add_argument("--dev_limit", type=int, default=0)
+    ap.add_argument("--stop_kind", default="mlp"); ap.add_argument("--seed", type=int, default=-1); a = ap.parse_args()   # stop_kind attn: stronger probe (AttnStop); seed >= 0 fixes the head's initialization
+    if a.seed >= 0: torch.manual_seed(a.seed); np.random.seed(a.seed)
     dev = "cuda" if torch.cuda.is_available() else "cpu"; ck = torch.load(a.init, map_location=dev, weights_only=False)
-    pol = PointGuardPolicy(P=ck["P"], use_hops=bool(ck.get("use_hops", False)), remove=bool(ck.get("remove", False)), cov_state=bool(ck.get("cov_state", False)), ce=True).to(dev)
+    AK = {**arch_kwargs(ck), "stop_kind": a.stop_kind}; pol = PointGuardPolicy(P=ck["P"], **AK, use_hops=bool(ck.get("use_hops", False)), remove=bool(ck.get("remove", False)), cov_state=bool(ck.get("cov_state", False)), ce=True).to(dev)
     missing, unexpected = pol.load_state_dict(ck["model"], strict=False); print("[init] missing (should be stop.* only):", missing, "unexpected:", unexpected, flush=True)
     for n_, p_ in pol.named_parameters(): p_.requires_grad = n_.startswith("stop.")
     opt = torch.optim.Adam(pol.stop.parameters(), lr=a.lr)
     tr = GraphDataset("train", level=a.level, limit=a.limit); dv = GraphDataset("dev", level=a.level, limit=a.dev_limit)
     outdir = CACHE / "runs" / a.tag; outdir.mkdir(parents=True, exist_ok=True); best = 1e9; t0 = time.time(); thrs = [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9]
-    def save(name, ep): torch.save(dict(model=pol.state_dict(), P=ck["P"], use_hops=bool(ck.get("use_hops", False)), remove=bool(ck.get("remove", False)), cov_state=bool(ck.get("cov_state", False)), ce=True, epoch=ep, init=a.init, tau=a.tau, stophead=True), outdir / name)
+    def save(name, ep): torch.save(dict(**AK, model=pol.state_dict(), P=ck["P"], use_hops=bool(ck.get("use_hops", False)), remove=bool(ck.get("remove", False)), cov_state=bool(ck.get("cov_state", False)), ce=True, epoch=ep, init=a.init, tau=a.tau, stophead=True), outdir / name)
     for ep in range(a.epochs):
         pol.train(); pol.stop.train()
         for m in pol.modules():

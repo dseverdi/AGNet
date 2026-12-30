@@ -1,0 +1,9 @@
+head,tag,target_pass,n_test,n_dev,oracle_cut,testread_interp_ratio,testread_exact_thr,testread_exact_pass,testread_exact_ratio,devfixed_thr,devfixed_dev_pass,devfixed_test_pass,devfixed_test_ratio,premium_testread_interp_pct,premium_testread_exact_pct,premium_devfixed_pct
+small head,stophead_seed1234,90,1819,1223,1.127,1.278,0.91955,90.05,1.269,0.93329,90.02,92.14,1.291,15.1,14.3,16.3
+small head,stophead_seed1234,95,1819,1223,1.127,1.367,0.9618,95.05,1.355,0.96869,95.01,95.82,1.379,23.1,22.0,24.2
+small head,stophead_seed1234,98,1819,1223,1.127,1.53,0.98885,98.02,1.523,0.98947,98.04,98.02,1.533,37.9,37.3,38.1
+small head,stophead_seed1234,99,1819,1223,1.127,1.728,0.99614,99.01,1.728,0.99639,99.02,99.07,1.743,55.8,55.8,57.1
+attention head,stophead_attn_seed1234,90,1819,1223,1.127,1.253,0.90711,90.05,1.254,0.91885,90.02,91.48,1.267,12.6,12.7,13.9
+attention head,stophead_attn_seed1234,95,1819,1223,1.127,1.328,0.95287,95.05,1.325,0.96621,95.01,96.21,1.363,19.4,19.0,22.5
+attention head,stophead_attn_seed1234,98,1819,1223,1.127,1.501,0.98825,98.02,1.503,0.98988,98.04,98.19,1.525,35.0,35.1,37.0
+attention head,stophead_attn_seed1234,99,1819,1223,1.127,1.768,0.99707,99.01,1.747,0.99693,99.02,98.96,1.738,58.9,57.0,56.2

@@ -5,11 +5,28 @@ placed (which triangles hold a guard, distance of each triangle centroid to the 
 import torch, torch.nn as nn, torch.nn.functional as F
 from .encoder import DualGraphEncoder, to_dense
 
-class PointGuardPolicy(nn.Module):
-    def __init__(self, P: int = 13, d: int = 96, enc_layers: int = 5, mask_used: bool = True, logit_clip: float = 10.0, use_hops: bool = False, ce: bool = False, remove: bool = False, cov_state: bool = False, cov_scale: float = 0.0, use_dist: bool = True, vertex_only: bool = False):
+class AttnStop(nn.Module):
+    """Stronger stop probe on the frozen state (IEEE Access revision, Reviewer 2, concern 1). Every triangle gives a token
+    W_H H_t + W_d dyn_t. Four queries, which depend on the decoder context q, pool the tokens with multi-head attention.
+    The pooled vectors and the inputs of the small head [q, max_t dyn, mean_t dyn] go through an MLP to one logit."""
+    def __init__(self, d: int, n_query: int = 4, heads: int = 4):
         super().__init__()
+        self.WH, self.Wd, self.norm = nn.Linear(d, d), nn.Linear(d, d), nn.LayerNorm(d)
+        self.seed = nn.Parameter(torch.randn(1, n_query, d) * 0.02); self.Wq = nn.Linear(d, n_query * d); self.nq = n_query
+        self.att = nn.MultiheadAttention(d, heads, batch_first=True)
+        self.out = nn.Sequential(nn.Linear((n_query + 3) * d, 2 * d), nn.ReLU(), nn.Linear(2 * d, d), nn.ReLU(), nn.Linear(d, 1))
+    def forward(self, q, H, dyn, pad, dmax, dmean):
+        tok = self.norm(self.WH(H) + self.Wd(dyn))                                         # (B,T,d)
+        qs = self.seed + self.Wq(q).view(q.shape[0], self.nq, -1)                           # (B,nq,d)
+        pooled, _ = self.att(qs, tok, tok, key_padding_mask=pad, need_weights=False)        # (B,nq,d)
+        return self.out(torch.cat([pooled.flatten(1), q, dmax, dmean], -1)).squeeze(-1)
+
+class PointGuardPolicy(nn.Module):
+    def __init__(self, P: int = 13, d: int = 96, enc_layers: int = 5, mask_used: bool = True, logit_clip: float = 10.0, use_hops: bool = False, ce: bool = False, remove: bool = False, cov_state: bool = False, cov_scale: float = 0.0, use_dist: bool = True, vertex_only: bool = False, enc_heads: int = 4, enc_glob: int = 1, stop_kind: str = "mlp"):
+        super().__init__()
+        self.stop_kind = stop_kind   # "mlp": small stop head of the paper; "attn": stronger probe with attention pooling over all triangles (AttnStop)
         self.vertex_only = vertex_only   # VERTEX-RESTRICTED ARM: the position head may choose only the 3 corners (C(P) = vertices); a vertex chosen once is occupied globally, so it cannot be re-selected through another incident triangle, and a triangle whose three corners are all occupied is masked in the pointer
-        self.enc = DualGraphEncoder(d=d, layers=enc_layers); self.d, self.P, self.mask_used, self.clip = d, P, mask_used, logit_clip
+        self.enc = DualGraphEncoder(d=d, layers=enc_layers, heads=enc_heads, n_glob=enc_glob); self.d, self.P, self.mask_used, self.clip = d, P, mask_used, logit_clip
         self.use_hops = use_hops; self.use_dist = use_dist   # use_dist=False drops the Euclidean nearest-guard distance (ablation)
         self.dyn = nn.Sequential(nn.Linear(2 + int(use_dist) + int(use_hops), d), nn.ReLU(), nn.Linear(d, d))   # per-triangle dynamic state
         self.cov_scale = cov_scale   # >0: feed tanh(cov_scale*(cov-0.99)) instead of the raw fraction (discriminating control)
@@ -18,7 +35,7 @@ class PointGuardPolicy(nn.Module):
         self.Wh, self.Wq = nn.Linear(d, d, bias=False), nn.Linear(d, d); self.v = nn.Linear(d, 1, bias=False)
         self.eos = nn.Linear(d, 1)
         self.ce = ce
-        if ce: self.stop = nn.Sequential(nn.Linear(3 * d, d), nn.ReLU(), nn.Linear(d, 1))   # stop head on [q, max_t dyn, mean_t dyn]
+        if ce: self.stop = AttnStop(d) if stop_kind == "attn" else nn.Sequential(nn.Linear(3 * d, d), nn.ReLU(), nn.Linear(d, 1))   # stop head on [q, max_t dyn, mean_t dyn]
         self.pos = nn.Sequential(nn.Linear(3 * d, d), nn.ReLU(), nn.Linear(d, P))
         self.remove = remove   # geo-free REMOVE action: pointing at an occupied triangle deletes its guard (same T+1 action space)
         if remove: self.v_rm = nn.Linear(d, 1, bias=False); self.rm_bias = nn.Parameter(torch.tensor(0.0))
@@ -76,7 +93,7 @@ class PointGuardPolicy(nn.Module):
                 q = self.ctx(torch.cat([g, placed_emb, nplaced / n_tri.unsqueeze(1)], -1))                           # (BK,D)
             if self.ce:
                 dmax = dyn.masked_fill(pad.unsqueeze(-1), -1e4).max(1).values; dmean = (dyn * (~pad).unsqueeze(-1)).sum(1) / n_tri.unsqueeze(1)
-                sl = self.stop(torch.cat([q, dmax, dmean], -1)).squeeze(-1); stop_l.append(sl)
+                sl = self.stop(q, H, dyn, pad, dmax, dmean) if self.stop_kind == "attn" else self.stop(torch.cat([q, dmax, dmean], -1)).squeeze(-1); stop_l.append(sl)
                 if vis is not None:
                     inc = (~done) | (done & ~logged)
                     if inc.any(): st_terms.append(F.binary_cross_entropy_with_logits(sl[inc], done[inc].float(), reduction='sum')); st_cnt += int(inc.sum())
@@ -157,3 +174,7 @@ class PointGuardPolicy(nn.Module):
         return tris, poss, logp, (tris >= 0).sum(1)
 
 def n_params(m): return sum(p.numel() for p in m.parameters())
+
+def arch_kwargs(ck: dict) -> dict:
+    """Encoder size stored in a checkpoint (capacity ablation). Earlier checkpoints carry none of these keys and get the main model's values."""
+    return dict(d=int(ck.get("d", 96)), enc_layers=int(ck.get("enc_layers", 5)), enc_heads=int(ck.get("enc_heads", 4)), enc_glob=int(ck.get("enc_glob", 1)), stop_kind=str(ck.get("stop_kind", "mlp")))

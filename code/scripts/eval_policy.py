@@ -5,7 +5,7 @@ Writes $PGAGP_CACHE/eval/policy_<tag>_<split>.csv and prints a summary (overall 
 import sys, os, glob, json, time, argparse, csv, numpy as np, torch; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pgagp.config import DATASET_PATH, CACHE
 from pgagp.data.graph_dataset import GraphDataset, collate
-from pgagp.model.policy import PointGuardPolicy
+from pgagp.model.policy import PointGuardPolicy, arch_kwargs
 from pgagp.train.po_bt import vis_batch
 def _vk(pol, gs):   # extra rollout kwargs for coverage-state (positive-control) policies
     if not getattr(pol, 'cov_state', False): return {}
@@ -28,7 +28,7 @@ def main():
     ds = GraphDataset(a.split, level=a.level, limit=a.limit, files=files) if files else GraphDataset(a.split, level=a.level, limit=a.limit)
     if a.limit and files: ds.graphs = ds.graphs[:a.limit]
     polpath = {os.path.basename(f)[:-4]: f for f in (files or [])}
-    pol = PointGuardPolicy(P=ck["P"], use_hops=bool(ck.get("use_hops", False)), use_dist=bool(ck.get("use_dist", True)), remove=bool(ck.get("remove", False)), cov_state=bool(ck.get("cov_state", False)), cov_scale=float(ck.get("cov_scale", 0.0)), ce=bool(ck.get("ce", False)), vertex_only=bool(ck.get("vertex_only", False))).to(dev)
+    pol = PointGuardPolicy(P=ck["P"], **arch_kwargs(ck), use_hops=bool(ck.get("use_hops", False)), use_dist=bool(ck.get("use_dist", True)), remove=bool(ck.get("remove", False)), cov_state=bool(ck.get("cov_state", False)), cov_scale=float(ck.get("cov_scale", 0.0)), ce=bool(ck.get("ce", False)), vertex_only=bool(ck.get("vertex_only", False))).to(dev)
     pol.load_state_dict(ck["model"]); pol.eval()
     if pol.ce: a.max_steps_frac = max(a.max_steps_frac, 0.45)   # ce policies stop via the stop head (threshold --stop_thr)
     optvg = load_optvg(a.split); tag = os.path.basename(os.path.dirname(a.ckpt)); rows = []; t0 = time.time()

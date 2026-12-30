@@ -37,11 +37,12 @@ def to_dense(h, ptr):
     return H, mask
 
 class DualGraphEncoder(nn.Module):
-    def __init__(self, d_in: int = 10, d: int = 96, layers: int = 5, heads: int = 4, use_global: bool = True):   # 365k params (= lstm_bt budget)
+    def __init__(self, d_in: int = 10, d: int = 96, layers: int = 5, heads: int = 4, use_global: bool = True, n_glob: int = 1):   # 365k params (= lstm_bt budget)
         super().__init__()
         self.embed = nn.Sequential(nn.Linear(d_in, d), nn.ReLU(), nn.Linear(d, d))
         self.blocks = nn.ModuleList([MPBlock(d) for _ in range(layers)])
-        self.glob = GlobalAttention(d, heads) if use_global else None
+        self.glob = GlobalAttention(d, heads) if (use_global and n_glob >= 1) else None
+        self.glob_extra = nn.ModuleList([GlobalAttention(d, heads) for _ in range(max(0, n_glob - 1))] if use_global else [])   # capacity ablation: blocks beyond the first; empty by default
         self.d = d
     def forward(self, batch: dict):
         x, ei, ptr, cen = batch["x"], batch["edge_index"], batch["ptr"], batch["centroids"]
@@ -49,6 +50,7 @@ class DualGraphEncoder(nn.Module):
         h = self.embed(x)
         for blk in self.blocks: h = blk(h, ei, e)
         if self.glob is not None: h = self.glob(h, ptr)
+        for blk in self.glob_extra: h = blk(h, ptr)
         g = torch.zeros(len(ptr) - 1, self.d, device=h.device).index_add_(0, batch["batch"], h) / (ptr[1:] - ptr[:-1]).unsqueeze(1).to(h.dtype)
         return h, g
 

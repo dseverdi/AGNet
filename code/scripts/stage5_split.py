@@ -14,7 +14,7 @@ import shapely
 from shapely.ops import unary_union
 from pgagp.config import DATASET_PATH, CACHE
 from pgagp.data.graph_dataset import GraphDataset, collate
-from pgagp.model.policy import PointGuardPolicy
+from pgagp.model.policy import PointGuardPolicy, arch_kwargs
 from pgagp.train.po_bt import vis_batch
 def _vk(pol, gs):   # extra rollout kwargs for coverage-state (positive-control) policies
     if not getattr(pol, 'cov_state', False): return {}
@@ -72,7 +72,7 @@ if __name__ == "__main__":
     ap.add_argument("--core_only", type=int, default=1); ap.add_argument("--exclude_dups", default=""); ap.add_argument("--tag", default=""); ap.add_argument("--controls", type=int, default=1); ap.add_argument("--files", default=""); ap.add_argument("--opt_pg", type=int, default=0)
     ap.add_argument("--targets", default="vs99,vs100"); ap.add_argument("--methods", default=""); ap.add_argument("--own_rm", type=int, default=1); ap.add_argument("--shard", default="0/1"); a = ap.parse_args()   # optional restrictions; the defaults keep the earlier behaviour
     dev = os.environ.get("DEV", "cpu"); ck = torch.load(a.ckpt, map_location=dev, weights_only=False)
-    pol = PointGuardPolicy(P=ck["P"], use_hops=bool(ck.get("use_hops", False)), use_dist=bool(ck.get("use_dist", True)), remove=bool(ck.get("remove", False)), cov_state=bool(ck.get("cov_state", False)), cov_scale=float(ck.get("cov_scale", 0.0)), vertex_only=bool(ck.get("vertex_only", False))).to(dev); pol.load_state_dict(ck["model"]); pol.eval()
+    pol = PointGuardPolicy(P=ck["P"], **arch_kwargs(ck), use_hops=bool(ck.get("use_hops", False)), use_dist=bool(ck.get("use_dist", True)), remove=bool(ck.get("remove", False)), cov_state=bool(ck.get("cov_state", False)), cov_scale=float(ck.get("cov_scale", 0.0)), vertex_only=bool(ck.get("vertex_only", False))).to(dev); pol.load_state_dict(ck["model"]); pol.eval()
     excl = set(open(a.exclude_dups).read().split()) if a.exclude_dups else set()
     if a.files:   # explicit polygon files (e.g. a real map); --opt_pg supplies the reference optimum
         files = a.files.split(","); ds = GraphDataset(a.split, level=3, files=files); sel = list(range(len(ds)))

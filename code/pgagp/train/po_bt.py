@@ -92,7 +92,7 @@ def evaluate(pol, ds, dev, batch_size=128, tau=0.99, max_steps_frac=0.34, **rkw)
 
 def train(split="train", dev_split="dev", epochs=30, batch_size=32, K=8, alpha=0.05, lr=1e-4, tau=0.99, lam=1.0, rho=3.0, seed=1234,
           limit=0, dev_limit=0, max_steps_frac=0.34, aux_weight=0.0, aux_mode="both", pg_weight=0.0, use_hops=False, ce=False, env_tau=1.0, stop_weight=0.5, auc_weight=0.1, cap_frac=0.45,   # Fisk: OPT <= n/3, T ~ n, so ~T/3 + 2 steps suffice; keeps GPU memory ~ B*K*T*steps*D
- out_dir=None, level=3, log_every=20, eval_every=1, ckpt_tag="pgagp", resume=None, init=None, token_budget=0, family_shares=None, select="reward", save_every=0, remove=False, eval_bs=128, cov_state=False, cov_scale=0.0, objective="po", use_dist=True, vertex_only=False):
+ out_dir=None, level=3, log_every=20, eval_every=1, ckpt_tag="pgagp", resume=None, init=None, token_budget=0, family_shares=None, select="reward", save_every=0, remove=False, eval_bs=128, cov_state=False, cov_scale=0.0, objective="po", use_dist=True, vertex_only=False, d_model=96, enc_layers=5, enc_heads=4, enc_glob=1):
     torch.manual_seed(seed); np.random.seed(seed)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     def load_spec(spec, lim):   # "a+b:N" -> concatenation; ":N" takes a seeded random subset of N graphs
@@ -105,7 +105,7 @@ def train(split="train", dev_split="dev", epochs=30, batch_size=32, K=8, alpha=0
         for d in parts[1:]: parts[0].graphs += d.graphs
         return parts[0]
     ds = load_spec(split, limit); dds = load_spec(dev_split, dev_limit)
-    pol = PointGuardPolicy(P=ds[0].P, use_hops=use_hops, ce=ce, remove=remove, cov_state=cov_state, cov_scale=cov_scale, use_dist=use_dist, vertex_only=vertex_only).to(dev); opt = torch.optim.Adam(pol.parameters(), lr=lr); start = 0
+    pol = PointGuardPolicy(P=ds[0].P, use_hops=use_hops, ce=ce, remove=remove, cov_state=cov_state, cov_scale=cov_scale, use_dist=use_dist, vertex_only=vertex_only, d=d_model, enc_layers=enc_layers, enc_heads=enc_heads, enc_glob=enc_glob).to(dev); opt = torch.optim.Adam(pol.parameters(), lr=lr); start = 0
     if init: ck0 = torch.load(init, map_location=dev); miss = pol.load_state_dict(ck0["model"], strict=False); print(f"[train] initialised from {init} (missing keys {list(miss.missing_keys)}) (epoch {ck0.get('epoch')})", flush=True)
     if resume: ck = torch.load(resume, map_location=dev); pol.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"]); start = ck["epoch"] + 1
     out_dir = out_dir or os.path.join(os.environ.get("PGAGP_CACHE", "."), "runs", ckpt_tag); os.makedirs(out_dir, exist_ok=True)
@@ -161,15 +161,15 @@ def train(split="train", dev_split="dev", epochs=30, batch_size=32, K=8, alpha=0
                 ev = evaluate(pol, dds, dev, batch_size=eval_bs, tau=tau, lam=lam, rho=rho, max_steps_frac=max_steps_frac); rec.update({"dev_" + a: v for a, v in ev.items()}); score = ev["reward"]
                 if select == "fixedcov":
                     fc = evaluate_fixedcov(pol, dds, dev); rec.update({"dev_" + a: v for a, v in fc.items()}); score = -fc["macro_k_over_n"]
-            if score > best: best = score; torch.save(dict(model=pol.state_dict(), opt=opt.state_dict(), epoch=ep, P=ds[0].P, use_hops=use_hops, ce=ce, remove=remove, cov_state=cov_state, cov_scale=cov_scale, use_dist=use_dist, vertex_only=vertex_only), os.path.join(out_dir, "best.pt"))
-        torch.save(dict(model=pol.state_dict(), opt=opt.state_dict(), epoch=ep, P=ds[0].P, use_hops=use_hops, ce=ce, remove=remove, cov_state=cov_state, cov_scale=cov_scale, use_dist=use_dist, vertex_only=vertex_only), os.path.join(out_dir, "last.pt"))
-        if save_every and (ep + 1) % save_every == 0: torch.save(dict(model=pol.state_dict(), epoch=ep, P=ds[0].P, use_hops=use_hops, ce=ce, remove=remove, cov_state=cov_state, cov_scale=cov_scale, use_dist=use_dist, vertex_only=vertex_only), os.path.join(out_dir, f"ep{ep:03d}.pt"))
+            if score > best: best = score; torch.save(dict(model=pol.state_dict(), opt=opt.state_dict(), epoch=ep, P=ds[0].P, use_hops=use_hops, ce=ce, remove=remove, cov_state=cov_state, cov_scale=cov_scale, use_dist=use_dist, vertex_only=vertex_only, d=d_model, enc_layers=enc_layers, enc_heads=enc_heads, enc_glob=enc_glob), os.path.join(out_dir, "best.pt"))
+        torch.save(dict(model=pol.state_dict(), opt=opt.state_dict(), epoch=ep, P=ds[0].P, use_hops=use_hops, ce=ce, remove=remove, cov_state=cov_state, cov_scale=cov_scale, use_dist=use_dist, vertex_only=vertex_only, d=d_model, enc_layers=enc_layers, enc_heads=enc_heads, enc_glob=enc_glob), os.path.join(out_dir, "last.pt"))
+        if save_every and (ep + 1) % save_every == 0: torch.save(dict(model=pol.state_dict(), epoch=ep, P=ds[0].P, use_hops=use_hops, ce=ce, remove=remove, cov_state=cov_state, cov_scale=cov_scale, use_dist=use_dist, vertex_only=vertex_only, d=d_model, enc_layers=enc_layers, enc_heads=enc_heads, enc_glob=enc_glob), os.path.join(out_dir, f"ep{ep:03d}.pt"))
         log.write(json.dumps(rec) + "\n"); log.flush(); print("[epoch]", json.dumps({a: (round(v, 4) if isinstance(v, float) else v) for a, v in rec.items()}), flush=True)
     return pol
 
 if __name__ == "__main__":
     import argparse; ap = argparse.ArgumentParser()
     for a, t, dflt in [("epochs", int, 30), ("batch_size", int, 32), ("K", int, 8), ("alpha", float, 0.05), ("lr", float, 1e-4), ("tau", float, 0.99), ("lam", float, 1.0), ("rho", float, 3.0),
-                       ("seed", int, 1234), ("limit", int, 0), ("dev_limit", int, 0), ("max_steps_frac", float, 0.34), ("level", int, 3), ("ckpt_tag", str, "pgagp"), ("resume", str, None), ("split", str, "train"), ("eval_every", int, 1), ("aux_weight", float, 0.0), ("aux_mode", str, "both"), ("pg_weight", float, 0.0), ("use_hops", int, 0), ("use_dist", int, 1), ("ce", int, 0), ("env_tau", float, 1.0), ("stop_weight", float, 0.5), ("auc_weight", float, 0.1), ("cap_frac", float, 0.45), ("init", str, None), ("token_budget", int, 0), ("dev_split", str, "dev"), ("family_shares", str, None), ("select", str, "reward"), ("save_every", int, 0), ("remove", int, 0), ("eval_bs", int, 128), ("cov_state", int, 0), ("cov_scale", float, 0.0), ("objective", str, "po"), ("vertex_only", int, 0)]:
+                       ("seed", int, 1234), ("limit", int, 0), ("dev_limit", int, 0), ("max_steps_frac", float, 0.34), ("level", int, 3), ("ckpt_tag", str, "pgagp"), ("resume", str, None), ("split", str, "train"), ("eval_every", int, 1), ("aux_weight", float, 0.0), ("aux_mode", str, "both"), ("pg_weight", float, 0.0), ("use_hops", int, 0), ("use_dist", int, 1), ("ce", int, 0), ("env_tau", float, 1.0), ("stop_weight", float, 0.5), ("auc_weight", float, 0.1), ("cap_frac", float, 0.45), ("init", str, None), ("token_budget", int, 0), ("dev_split", str, "dev"), ("family_shares", str, None), ("select", str, "reward"), ("save_every", int, 0), ("remove", int, 0), ("eval_bs", int, 128), ("cov_state", int, 0), ("cov_scale", float, 0.0), ("objective", str, "po"), ("vertex_only", int, 0), ("d_model", int, 96), ("enc_layers", int, 5), ("enc_heads", int, 4), ("enc_glob", int, 1)]:
         ap.add_argument("--" + a, type=t, default=dflt)
     a = ap.parse_args(); a.use_hops = bool(a.use_hops); a.use_dist = bool(a.use_dist); a.ce = bool(a.ce); a.remove = bool(a.remove); a.cov_state = bool(a.cov_state); a.vertex_only = bool(a.vertex_only); train(**vars(a))

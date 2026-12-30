@@ -1,0 +1,9 @@
+key,label,group,cut,cut_rm,extended_n,extended_pct,removed_pooled_pct,min_cov_cut,source
+policy,seed-1234 policy,A,1.127039,1.053880,0,0.000000,7.233763,0.990002,stage5_s1_pghops_seed1234_test.csv
+reinforce,REINFORCE objective,A,1.252015,1.115016,0,0.000000,12.943939,0.990002,stage5_reinforce_seed1234_test.csv
+hopfps,hop-FPS,B,2.294386,1.748244,0,0.000000,23.631436,0.990021,stage5_s1_pghops_seed1234_test.csv
+random,"random triangles, one order",B,3.534088,1.522941,0,0.000000,57.571057,0.990007,stage5_s1_pghops_seed1234_test.csv
+wgreedy,greedy with visibility,C,0.980545,0.964832,144,39.344262,2.291588,0.990004,stage5_s1_pghops_seed1234_test.csv
+ga,genetic algorithm,D,0.918252,0.909178,181,49.453552,1.851481,0.990010,learned_baselines_T366_e60k_test.csv
+ql15,"Q-learning, 15,000 episodes",D,2.145533,1.322213,159,43.442623,40.604806,0.990012,learned_baselines_T366_e15k_test.csv
+ql60,"Q-learning, 60,000 episodes",D,2.020362,1.287424,123,33.606557,38.908979,0.990021,learned_baselines_T366_e60k_test.csv

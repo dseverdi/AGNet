@@ -8,16 +8,19 @@ Per-polygon outputs of the evaluation scripts, named `<script>_<model>_<split>.c
 | `geo_baselines_*` | cuts at 99% and 100% witness coverage for the policy order and the geometry-only orderings (hop-FPS, Euclidean FPS, reflex-first, random, untrained, Fisk) |
 | `stage5_*` | single-query inference (cut on exact coverage, then removal), with random, hop-FPS and greedy-with-visibility controls |
 | `stophead_*` | stop-head threshold sweeps |
+| `stronger_probe_*` (in `stop_head/`) | the attention head, a larger stop head on the same frozen policy, and both heads with thresholds fixed on the dev split (`stophead_probs.py`, `stophead_calibration.py`); `stronger_probe_prereg.md` is the note written before the run |
 | `frontier_*`, `kcurve_*` | checkpoint and guard-count curves |
 | `open_checks_*` | hand-crafted orderings with a corner placement, exact cut with removal, and the matched optimum (`open_checks.py`) |
 | `own_stop_reward_*` | witness coverage of the learned order around the own stop (`own_stop_reward.py`) |
 | `benchmark/` | certified optima, audits, paper-1 reference corrections and appendix tables |
 | `transfer/` | larger polygons and polygons with holes, zero-shot and fine-tuned |
-| `tvrdja/` | the Tvrđa map polygon and all guard sets |
+| `tvrdja/` | the Tvrđa map polygon and all guard sets; `tvrdja_qlearning_paper_numbers.csv` holds the guard counts of the grid Q-learning agent, the policy and greedy under the same cut and removal |
 | `salzburg/` | out-of-generator check on 400 Salzburg polygons |
 | `positive_control/` | the covered-fraction state under a strict reward target |
 | `training_objective/` | the REINFORCE arm |
+| `encoder_size/` | the runs with another encoder size (revision, December 2026): own stop (`policy_cap_*`), cuts (`geo_baselines_cap_*`), single-query inference (`stage5_cap_*`), stop-head sweeps (`stophead_cap_*`), the summary tables `capacity_ablation_table.csv` and `capacity_stophead_table.csv`, and `capacity_ablation_prereg.md`, the note written before the runs |
+| `learned_baselines/` | tabular Q-learning (15,000 and 60,000 episodes) and the genetic algorithm on the 366 test polygons (`learned_baselines.py`), per polygon, with the summary tables behind the comparison table of the paper and `learned_baselines_prereg.md`, the note written before the runs |
 
-Models are named as follows. `s1_pghops_seed<S>` is the main policy (200 epochs), `_e400` the 400-epoch continuation, `tau1` and `tau999` the reward-target arms, `hopsrm` the removal action, `covstate` the covered-fraction positive control, `holes_ft` the policy fine-tuned on polygons with holes, and `plain` and `hopsonly` the distance-input ablations.
+Models are named as follows. `cap_<variant>_seed1234` are the runs with another encoder size: `L3` and `L8` have three and eight message-passing blocks, `A0` has no self-attention block, and `A2h8` has two self-attention blocks of eight heads. `s1_pghops_seed<S>` is the main policy (200 epochs), `_e400` the 400-epoch continuation, `tau1` and `tau999` the reward-target arms, `hopsrm` the removal action, `covstate` the covered-fraction positive control, `holes_ft` the policy fine-tuned on polygons with holes, and `plain` and `hopsonly` the distance-input ablations.
 
 `recompute_t366.py`, `recompute_tables_2_4_5.py` and `timing_cold.py` recompute table entries and timings from these files.
