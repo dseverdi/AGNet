@@ -1,7 +1,7 @@
 
-"""Score exported vertex orders (paper-1 policy, .pol vertex indices) under paper 2's protocol:
+"""Score exported vertex orders (an LSTM pointer network over the vertex coordinates, .pol vertex indices) under the protocol of the paper:
 own stop with exact CGAL coverage on the 1,819 core test polygons; oracle cut at 99% / 100% witness coverage along
-the no-EOS permutation (paper 2's witness cache, corner rows); ratios against certified OPT_VG and OPT_PG.
+the no-EOS permutation (witness cache of the policy, corner rows); ratios against certified OPT_VG and OPT_PG.
   python scripts/eval_vertex_orders.py <orders.json> <out.csv>"""
 import sys, os, json, csv, time, numpy as np; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pgagp.config import DATASET_PATH, CACHE

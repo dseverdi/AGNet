@@ -1,4 +1,4 @@
-split,files,unique,pg_optimal,vg_optimal,mean_pg_over_vg,pg_lt_vg,paper1_checked,paper1_nonoptimal,published_compared,published_agree,n_min,n_max
+split,files,unique,pg_optimal,vg_optimal,mean_pg_over_vg,pg_lt_vg,agpil_labels_checked,agpil_labels_nonoptimal,published_compared,published_agree,n_min,n_max
 train,8867,8867,8858,8867,0.9044,7464,8867,597,0,0,8,198
 dev,1224,1224,1223,1224,0.8996,1042,1224,87,0,0,8,198
 test,2107,2107,2102,2107,0.9003,1900,2107,135,0,0,8,1000

@@ -37,7 +37,7 @@ class PolygonWithHoles:
     def bbox(self):
         p = self.all_points(); return p.min(0), p.max(0)
     def normalized(self) -> "PolygonWithHoles":
-        """Per-polygon min-max normalization to [0,1]^2 over all points (VGAGP convention)."""
+        """Per-polygon min-max normalization to [0,1]^2 over all points."""
         mn, mx = self.bbox(); den = np.where(mx - mn == 0, 1.0, mx - mn)
         f = lambda r: (r - mn) / den
         return PolygonWithHoles(f(self.outer), [f(h) for h in self.holes], self.name)

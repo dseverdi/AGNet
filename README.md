@@ -37,7 +37,7 @@ Point-guard optima come from AGSol (Tozoni, de Rezende and de Souza, ACM TOMS Al
 
 ## History
 
-This repository holds only the final approach of the project. Its history starts with one commit of December 2026. Earlier experiments, the earlier vertex-guard code that used to live in this repository, and the longer 37-page version of the paper were removed from the history.
+This repository holds only the final approach of the project. Its history starts with one commit of December 2026. Earlier experiments and the longer 37-page version of the paper were removed from the history.
 
 ## Licence and citation
 

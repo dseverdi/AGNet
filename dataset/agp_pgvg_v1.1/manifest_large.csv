@@ -1,4 +1,4 @@
-split,file,hash,family,n,holes,k_pg,pg_status,pg_cov,pg_uncovered,pg_secs,k_vg,vg_status,vg_uncovered,k_vg_paper1,paper1_ref_optimal,pg_lt_vg,k_published,generator_archive,dup_same_split,dup_other_splits
+split,file,hash,family,n,holes,k_pg,pg_status,pg_cov,pg_uncovered,pg_secs,k_vg,vg_status,vg_uncovered,k_vg_agpil_label,agpil_label_optimal,pg_lt_vg,k_published,generator_archive,dup_same_split,dup_other_splits
 large,AGPIL/large/rand-1000-1.pol,e97b2a69685e5254,rand,1000,0,145,optimal,1.0,0.0,,161,optimal,0.0,161,1,1,,agp2008a-orthorand|agp2008b-orthorand,0,
 large,AGPIL/large/rand-1000-10.pol,e4d94d7b431a9e4e,rand,1000,0,148,optimal,1.0,1.1379950126787679e-30,,168,optimal,0.0,-1,,1,,agp2008a-orthorand|agp2008b-orthorand,0,
 large,AGPIL/large/rand-1000-11.pol,4f14f3331336794e,rand,1000,0,147,optimal,1.0,0.0,,164,optimal,0.0,-1,,1,,agp2008a-orthorand|agp2008b-orthorand,0,

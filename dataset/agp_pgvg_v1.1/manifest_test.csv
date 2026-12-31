@@ -1,4 +1,4 @@
-split,file,hash,family,n,holes,k_pg,pg_status,pg_cov,pg_uncovered,pg_secs,k_vg,vg_status,vg_uncovered,k_vg_paper1,paper1_ref_optimal,pg_lt_vg,k_published,generator_archive,dup_same_split,dup_other_splits
+split,file,hash,family,n,holes,k_pg,pg_status,pg_cov,pg_uncovered,pg_secs,k_vg,vg_status,vg_uncovered,k_vg_agpil_label,agpil_label_optimal,pg_lt_vg,k_published,generator_archive,dup_same_split,dup_other_splits
 test,AGPIL/test/fat-116-1.pol,65a5d16900952665,fat,116,0,1,optimal,1.0,0.0,,2,optimal,0.0,2,1,1,,UNMATCHED,0,
 test,AGPIL/test/fat-12-1.pol,0086fc26002c1f63,fat,12,0,1,optimal,1.0,0.0,,2,optimal,0.0,2,1,1,,UNMATCHED,0,
 test,AGPIL/test/fat-130-1.pol,19c1024af96b0d17,fat,130,0,1,optimal,1.0,0.0,,2,optimal,0.0,2,1,1,,agp2008a-fat,0,train

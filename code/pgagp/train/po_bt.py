@@ -1,4 +1,4 @@
-"""Preference-optimisation (Bradley-Terry) trainer ported from VGAGP/po_agp.py:
+"""Preference-optimisation (Bradley-Terry) trainer:
 per batch of B polygons draw K stochastic rollouts, rewards (B,K) from the cache, pref[b,i,j] = 1[r_i > r_j],
 loss = -sum pref * logsigmoid(alpha * (logp_i - logp_j)) / n_pairs; Adam + grad clipping; dev eval with greedy rollouts.
 """

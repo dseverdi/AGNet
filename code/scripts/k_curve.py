@@ -1,6 +1,6 @@
 """Best-of-K curve with an independent selector. Per polygon: greedy decode + 16 sampled decodes of the policy.
 Each candidate set is scored (a) on the witness cache (the training-time reward) and (b) exactly with CGAL
-(exact coverage, paper-1 reward). For K in {1,2,4,8,16} (first K samples; K=1 = greedy) the best set is chosen
+(exact coverage, training reward). For K in {1,2,4,8,16} (first K samples; K=1 = greedy) the best set is chosen
 by (a) or by (b) and evaluated EXACTLY. Output: $PGAGP_CACHE/eval/kcurve_<tag>_<split>.csv (per polygon, per K, per selector)
   python scripts/k_curve.py --ckpt <best.pt> --split test --stride 5 --procs 8"""
 import sys, os, csv, argparse, numpy as np, torch; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -11,7 +11,7 @@ from pgagp.model.policy import PointGuardPolicy
 from pgagp.train.po_bt import to_dev
 from pgagp.geometry.polygon import read_pol
 from pgagp.oracle.visibility import VisibilityOracle
-from pgagp.train.reward import reward as paper1_reward
+from pgagp.train.reward import reward as train_reward
 def exact_job(args):
     path, sets = args; P = read_pol(path); O = VisibilityOracle(P)
     return [O.coverage(np.asarray(s)) if len(s) else 0.0 for s in sets]
@@ -36,7 +36,7 @@ if __name__ == "__main__":
     rows = []
     for r, ec in zip(recs, ecovs):
         k = np.array(r["k"]); wc = np.array(r["wcov"]); ec = np.array(ec)
-        Rw = paper1_reward(wc, k, r["n"]); Re = paper1_reward(ec, k, r["n"])
+        Rw = train_reward(wc, k, r["n"]); Re = train_reward(ec, k, r["n"])
         for K in [1, 2, 4, 8, 16]:
             idx = [0] if K == 1 else list(range(1, K + 1))   # K=1: greedy; K>1: first K samples
             for selname, R in [("cache", Rw), ("exact", Re)]:

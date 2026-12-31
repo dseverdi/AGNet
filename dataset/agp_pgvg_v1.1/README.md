@@ -1,6 +1,6 @@
 # AGP-PGVG: paired exact point-guard and vertex-guard optima
 
-Version 1.1 (November 2026). Data files are byte-identical to v1.0; this version corrects one sentence of the README (the share of vertex-guard values affected by the earlier 1e-7 tolerance, 0.8% rather than about 3%) and states the polygon provenance. `SHA256SUMS` is regenerated accordingly.
+Version 1.1 (November 2026). Data files are byte-identical to v1.0; this version corrects one sentence of the README (the share of vertex-guard values affected by the earlier 1e-7 tolerance, 0.8% rather than about 3%) and states the polygon provenance. `SHA256SUMS` is regenerated accordingly. In December 2026, two manifest columns were renamed to `k_vg_agpil_label` and `agpil_label_optimal`, with no change to any value, and `SHA256SUMS` was regenerated for the manifests.
 
 Exact optimal guard sets for the Art Gallery Problem on two benchmark collections:
 
@@ -21,7 +21,7 @@ Polygons are identified by file name and by a content hash (16 hex digits, invar
   - `k_pg`, `pg_status`, `pg_cov`, `pg_secs`: point-guard optimum (−1 if unsolved), status, exact coverage of the stored solution, and solve time in seconds (blank if not re-timed).
   - `pg_uncovered`, `vg_uncovered`: uncovered area fraction of the stored solution, as measured by our oracle (blank where not audited). This is not an exact certificate. AGSol solutions, which cover exactly, measure up to 6e-8 here, because rounding their rational guard coordinates (often at degenerate positions) to doubles opens slivers. Values below about 1e-7 are within the oracle's resolution.
   - `k_vg`, `vg_status`: exact vertex-guard optimum.
-  - `k_vg_paper1`, `paper1_ref_optimal`: the vertex-guard reference value used in our earlier vertex-guard paper (the `.solution` files in the AGPIL folders, produced by our own earlier solver; they are not part of the AGPVG distribution) and whether it equals the certified optimum.
+  - `k_vg_agpil_label`, `agpil_label_optimal`: the vertex-guard label that accompanies the polygon in AGPIL (the `.solution` files in the AGPIL folders, which we computed earlier with a solver of our own; they are not part of the AGPVG distribution) and whether it equals the certified optimum.
   - `pg_lt_vg`: 1 if point guards strictly beat vertex guards.
   - `k_published`: the published AGP2013 optimum, where available.
   - `generator_archive`: the AGPVG generator archive(s) that contain the same polygon.
@@ -45,17 +45,17 @@ Polygons are identified by file name and by a content hash (16 hex digits, invar
 ## Known caveats
 
 - A few AGPIL polygons have no point-guard optimum. They are tiny integer polygons on which the solver crashed, plus a small number of timeouts; see `pg_status`.
-- The vertex-guard reference values used in our earlier paper are not all optimal: 836 of 12,404 (6.7%) exceed the certified optimum, and none is below it.
+- The AGPIL vertex-guard labels are not all optimal: 836 of 12,404 (6.7%) exceed the certified optimum, and none is below it.
   - By family: `min` 94/97 (1.43× the optimum on average), `rand` 716/10,671, `random` 16/304, `randvon` 10/778; `randsimple`, `simple`, `fat` and `vonkoch` have none.
-  - Use `k_vg`, not `k_vg_paper1`.
-- Two vertex optima (train `randsimple-40-2`, `randsimple-60-24`) hit the ILP iteration cap with a persistent sliver. They are certified by the earlier reference sets, which have the ILP lower-bound size and cover the polygon; the stored `.vsol` is that set.
+  - Use `k_vg`, not `k_vg_agpil_label`.
+- Two vertex optima (train `randsimple-40-2`, `randsimple-60-24`) hit the ILP iteration cap with a persistent sliver. They are certified by the AGPIL label sets, which have the ILP lower-bound size and cover the polygon; the stored `.vsol` is that set.
 - Some polygons appear in more than one AGPIL split (`dup_other_splits`). Remove them from evaluation splits if train/test independence matters.
 - AGP2013 timeouts are left unsolved. gD-simple-simple is partial: the 2000- and 5000-vertex instances are beyond reach within our time limits.
 - AGPIL families come from different generator archives (AGPVG tarballs and the AGP2009a instance folders). The table below is generated from content-hash matches. agp2008a-orthorand and agp2008b-orthorand are identical, so their polygons list both. `UNMATCHED` means no archive contains the polygon.
 
 ## Counts (generated)
 
-| split | files | unique | n range | OPT_PG | OPT_VG | OPT_PG < OPT_VG | mean OPT_PG/OPT_VG | earlier paper-1 reference non-optimal | agrees with published |
+| split | files | unique | n range | OPT_PG | OPT_VG | OPT_PG < OPT_VG | mean OPT_PG/OPT_VG | AGPIL labels non-optimal | agrees with published |
 |---|---|---|---|---|---|---|---|---|---|
 | train | 8867 | 8867 | 8–198 | 8858 | 8867 | 7464 | 0.9044 | 597 / 8867 | – |
 | dev | 1224 | 1224 | 8–198 | 1223 | 1224 | 1042 | 0.8996 | 87 / 1224 | – |

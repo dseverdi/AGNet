@@ -1,6 +1,6 @@
-"""Paper-1 reward from the cached (triangle, position) visibility rows.
+"""Reward from the cached (triangle, position) visibility rows.
 r = min(cov, tau) - lam * k / n - rho * max(0, tau - cov)   (cov = witness coverage fraction; k = guards; n = polygon vertices)
-Defaults from the lstm_bt checkpoint: tau 0.99, lam 1.0, rho 3.0 (cap at tau)."""
+Defaults: tau 0.99, lam 1.0, rho 3.0 (cap at tau)."""
 import numpy as np, torch
 
 def coverage_from_cache(graph, tris: np.ndarray, poss: np.ndarray) -> np.ndarray:

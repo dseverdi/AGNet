@@ -37,7 +37,7 @@ def to_dense(h, ptr):
     return H, mask
 
 class DualGraphEncoder(nn.Module):
-    def __init__(self, d_in: int = 10, d: int = 96, layers: int = 5, heads: int = 4, use_global: bool = True, n_glob: int = 1):   # 365k params (= lstm_bt budget)
+    def __init__(self, d_in: int = 10, d: int = 96, layers: int = 5, heads: int = 4, use_global: bool = True, n_glob: int = 1):   # 365k params
         super().__init__()
         self.embed = nn.Sequential(nn.Linear(d_in, d), nn.ReLU(), nn.Linear(d, d))
         self.blocks = nn.ModuleList([MPBlock(d) for _ in range(layers)])

@@ -68,8 +68,8 @@ def main():
             kl = int(v.get("k_label", -1)) if v else -1; kv = int(v["k_exact"]) if vg_ok else -1; kp = int(r["k_pg"]) if pg_ok else -1
             rows.append(dict(split=s, file=rel_file(r["file"]), hash=r["hash"], family=os.path.basename(r["file"]).split("-")[0], n=int(r["n"]), holes=int(r["holes"]),
                              k_pg=kp, pg_status="optimal" if pg_ok else r["status"], pg_cov=float(r["cov"]) if pg_ok else "", pg_secs=float(r["secs"]) if r["status"] == "ok" else "",
-                             k_vg=kv, vg_status="optimal" if vg_ok else (v.get("status") or "missing"), k_vg_paper1=kl,
-                             paper1_ref_optimal=(int(kl == kv) if (kl > 0 and kv > 0) else ""), pg_lt_vg=(int(kp < kv) if (kp > 0 and kv > 0) else ""),
+                             k_vg=kv, vg_status="optimal" if vg_ok else (v.get("status") or "missing"), k_vg_agpil_label=kl,
+                             agpil_label_optimal=(int(kl == kv) if (kl > 0 and kv > 0) else ""), pg_lt_vg=(int(kp < kv) if (kp > 0 and kv > 0) else ""),
                              k_published="", generator_archive="|".join(sorted(gen.get(r["hash"], []))) or "UNMATCHED"))
         manifests[s] = rows
     # ---- hole families: AGSol labels (gDsimple has no manifest yet -> verify sols directly), vertex optimum from Stage-3 vertex ILP
@@ -89,7 +89,7 @@ def main():
             name = os.path.basename(r["file"])[:-4]
             rows.append(dict(split=s, file=rel_file(r["file"]), hash=r["hash"], family=fam, n=int(r["n"]), holes=int(r["holes"]),
                              k_pg=kp, pg_status="optimal" if pg_ok else r["status"], pg_cov=float(r["cov"]) if pg_ok else "", pg_secs=float(r["secs"]) if r["status"] == "ok" else "",
-                             k_vg=kv, vg_status="optimal" if vg_ok else ("not_computed" if not v else v.get("ilp_vert_status")), k_vg_paper1=-1, paper1_ref_optimal="",
+                             k_vg=kv, vg_status="optimal" if vg_ok else ("not_computed" if not v else v.get("ilp_vert_status")), k_vg_agpil_label=-1, agpil_label_optimal="",
                              pg_lt_vg=(int(kp < kv) if (kp > 0 and kv > 0) else ""), k_published=(int(pub[name]) if (name in pub and s != "agp2013_gB") else ""), generator_archive=fam))
         manifests[s] = rows
     # ---- audited uncovered-area fractions (double-precision union of exact visibility polygons), if available
@@ -103,7 +103,7 @@ def main():
             if r["k_vg"] > 0 and r["vg_uncovered"] != "":   # ILP optimum = lower bound; stored set = upper bound if it covers
                 u = float(r["vg_uncovered"]); r["vg_status"] = "optimal" if u <= 1e-12 else ("optimal_within_resolution" if u <= 1e-7 else "lower_bound")
             elif r["k_vg"] > 0 and r["vg_status"] != "optimal": r["vg_status"] = "lower_bound"
-            if r["vg_status"] == "lower_bound": r["paper1_ref_optimal"] = ""; r["pg_lt_vg"] = ""
+            if r["vg_status"] == "lower_bound": r["agpil_label_optimal"] = ""; r["pg_lt_vg"] = ""
     # ---- duplicates by content hash across every split
     where = collections.defaultdict(list)
     for s, rows in manifests.items():
@@ -112,7 +112,7 @@ def main():
         for r in rows:
             c = collections.Counter(where[r["hash"]]); r["dup_same_split"] = c[s] - 1; r["dup_other_splits"] = "|".join(sorted(k for k in c if k != s))
     # ---- write manifests + solution files
-    cols = ["split", "file", "hash", "family", "n", "holes", "k_pg", "pg_status", "pg_cov", "pg_uncovered", "pg_secs", "k_vg", "vg_status", "vg_uncovered", "k_vg_paper1", "paper1_ref_optimal",
+    cols = ["split", "file", "hash", "family", "n", "holes", "k_pg", "pg_status", "pg_cov", "pg_uncovered", "pg_secs", "k_vg", "vg_status", "vg_uncovered", "k_vg_agpil_label", "agpil_label_optimal",
             "pg_lt_vg", "k_published", "generator_archive", "dup_same_split", "dup_other_splits"]
     for s, rows in manifests.items():
         rows.sort(key=lambda r: r["file"])
@@ -125,20 +125,20 @@ def main():
             if r["k_vg"] > 0 and src.exists():
                 d = REL / "vertex_guard" / s; d.mkdir(parents=True, exist_ok=True); shutil.copyfile(src, d / f"{r['hash']}.vsol")
         pg = [r for r in rows if r["k_pg"] > 0]; vgr = [r for r in rows if r["k_vg"] > 0]; both = [r for r in rows if r["k_pg"] > 0 and r["k_vg"] > 0 and r["vg_status"] != "lower_bound"]
-        lab = [r for r in rows if r["paper1_ref_optimal"] != ""]; pb = [r for r in pg if r["k_published"] != ""]
+        lab = [r for r in rows if r["agpil_label_optimal"] != ""]; pb = [r for r in pg if r["k_published"] != ""]
         summary[s] = dict(files=len(rows), unique_hashes=len({r["hash"] for r in rows}), pg_optimal=len(pg), pg_status=dict(collections.Counter(r["pg_status"] for r in rows)),
                           vg_optimal=sum(r["vg_status"] == "optimal" for r in rows), vg_status=dict(collections.Counter(r["vg_status"] for r in rows)), pg_lt_vg=sum(r["pg_lt_vg"] == 1 for r in both), mean_pg_over_vg=round(sum(r["k_pg"] / r["k_vg"] for r in both) / len(both), 4) if both else None,
-                          paper1_refs_checked=len(lab), paper1_refs_nonoptimal=sum(r["paper1_ref_optimal"] == 0 for r in lab),
+                          agpil_labels_checked=len(lab), agpil_labels_nonoptimal=sum(r["agpil_label_optimal"] == 0 for r in lab),
                           published_compared=len(pb), published_agree=sum(r["k_pg"] == r["k_published"] for r in pb),
                           dup_other_splits=sum(bool(r["dup_other_splits"]) for r in rows), n_range=[min(r["n"] for r in rows), max(r["n"] for r in rows)])
         print(s, json.dumps(summary[s]), flush=True)
     json.dump(summary, open(REL / "summary.json", "w"), indent=1)
-    tab = ["", "## Counts (generated)", "", "| split | files | unique | n range | OPT_PG | OPT_VG | OPT_PG < OPT_VG | mean OPT_PG/OPT_VG | earlier paper-1 reference non-optimal | agrees with published |",
+    tab = ["", "## Counts (generated)", "", "| split | files | unique | n range | OPT_PG | OPT_VG | OPT_PG < OPT_VG | mean OPT_PG/OPT_VG | AGPIL labels non-optimal | agrees with published |",
            "|---|---|---|---|---|---|---|---|---|---|"]
     for s, d in summary.items():
         tab.append(f"| {s} | {d['files']} | {d['unique_hashes']} | {d['n_range'][0]}–{d['n_range'][1]} | {d['pg_optimal']} | {d['vg_optimal']} | {d['pg_lt_vg']} | "
                    f"{d['mean_pg_over_vg'] if d['mean_pg_over_vg'] is not None else '–'} | "
-                   f"{str(d['paper1_refs_nonoptimal']) + ' / ' + str(d['paper1_refs_checked']) if d['paper1_refs_checked'] else '–'} | "
+                   f"{str(d['agpil_labels_nonoptimal']) + ' / ' + str(d['agpil_labels_checked']) if d['agpil_labels_checked'] else '–'} | "
                    f"{str(d['published_agree']) + ' / ' + str(d['published_compared']) if d['published_compared'] else '–'} |")
     fg = collections.Counter((r["family"], arch) for s in AGPIL for r in manifests[s] for arch in r["generator_archive"].split("|"))
     tab += ["", "## AGPIL family → generator archive (polygon counts over all AGPIL splits; generated)", "", "| family | archive | polygons |", "|---|---|---|"]

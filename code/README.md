@@ -1,10 +1,10 @@
 # PGAGP — point-guard Art Gallery sampler
 
-Follow-up to VGAGP (vertex guards). Question: can an RL policy place point guards anywhere in a
+Question: can an RL policy place point guards anywhere in a
 polygon from coordinates alone, with no visibility computation at inference?
 
 Model: constrained Delaunay triangulation -> graph network over triangles -> pointer over triangles
--> point inside the chosen triangle -> repeat or stop. Training: PO/BT with the VGAGP reward from a
+-> point inside the chosen triangle -> repeat or stop. Training: PO/BT with a coverage reward from a
 cached visibility grid. Evaluation: exact CGAL coverage, AGSol optima as reference.
 
 Layout

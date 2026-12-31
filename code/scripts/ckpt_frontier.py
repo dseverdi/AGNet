@@ -1,6 +1,6 @@
 """Checkpoint frontier: exact greedy test evaluation of every saved checkpoint of one run.
 For each ep*.pt (+ best.pt, last.pt) in --run: greedy decode on the test subset (sorted by name, every --stride-th,
-core families rand/random/randsimple/simple/min, OPT_PG > 0), exact CGAL coverage, paper-1 reward.
+core families rand/random/randsimple/simple/min, OPT_PG > 0), exact CGAL coverage, training reward.
 Appends to $PGAGP_CACHE/eval/frontier_<run>_<split>.csv (ckpt, epoch, name, family, n, opt_pg, k, exact_cov, exact_reward);
 checkpoints already present in the CSV are skipped, so the script can be re-run while training continues.
   python scripts/ckpt_frontier.py --run s1_pghops_seed44 --split test --stride 5 --procs 8"""
@@ -12,7 +12,7 @@ from pgagp.model.policy import PointGuardPolicy
 from pgagp.train.po_bt import to_dev
 from pgagp.geometry.polygon import read_pol
 from pgagp.oracle.visibility import VisibilityOracle
-from pgagp.train.reward import reward as paper1_reward
+from pgagp.train.reward import reward as train_reward
 CORE = {"rand", "random", "randsimple", "simple", "min"}
 def exact_job(args):
     path, s = args; return VisibilityOracle(read_pol(path)).coverage(np.asarray(s)) if len(s) else 0.0
@@ -37,7 +37,7 @@ if __name__ == "__main__":
                 m = tg[i] >= 0; xy = g.position_xy(); recs.append((g, int(m.sum()))); jobs.append((str(DATASET_PATH / a.split / (g.name + ".pol")), xy[tg[i][m], pg[i][m]].tolist()))
         with Pool(a.procs) as pool: ec = pool.map(exact_job, jobs, chunksize=4)
         rows = [dict(ckpt=key, epoch=ep, name=g.name, family=g.name.split("-")[0], n=g.n, opt_pg=g.opt_pg, k=k, exact_cov=round(float(c), 6),
-                     exact_reward=round(float(paper1_reward(np.array([c]), np.array([k]), g.n)[0]), 6)) for (g, k), c in zip(recs, ec)]
+                     exact_reward=round(float(train_reward(np.array([c]), np.array([k]), g.n)[0]), 6)) for (g, k), c in zip(recs, ec)]
         new = not out.exists()
         with open(out, "a", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader() if new else None; w.writerows(rows)

@@ -1,4 +1,4 @@
-split,file,hash,family,n,holes,k_pg,pg_status,pg_cov,pg_uncovered,pg_secs,k_vg,vg_status,vg_uncovered,k_vg_paper1,paper1_ref_optimal,pg_lt_vg,k_published,generator_archive,dup_same_split,dup_other_splits
+split,file,hash,family,n,holes,k_pg,pg_status,pg_cov,pg_uncovered,pg_secs,k_vg,vg_status,vg_uncovered,k_vg_agpil_label,agpil_label_optimal,pg_lt_vg,k_published,generator_archive,dup_same_split,dup_other_splits
 agp2013_gDsimple,AGP2013/gD-simple-simple/gD_simple-simple_120:500v-50h_1.pol,7948afcc26e591c4,gD-simple-simple,500,50,60,optimal,1.0,7.157291265610913e-11,,68,optimal,0.0,-1,,1,60,gD-simple-simple,0,
 agp2013_gDsimple,AGP2013/gD-simple-simple/gD_simple-simple_120:500v-50h_10.pol,4bea51d62b7712b8,gD-simple-simple,500,50,57,optimal,1.0,0.0,,69,optimal,0.0,-1,,1,57,gD-simple-simple,0,
 agp2013_gDsimple,AGP2013/gD-simple-simple/gD_simple-simple_120:500v-50h_11.pol,6b7e140f80c9a76d,gD-simple-simple,500,50,59,optimal,1.0,7.517934350149392e-09,,70,optimal,0.0,-1,,1,59,gD-simple-simple,0,

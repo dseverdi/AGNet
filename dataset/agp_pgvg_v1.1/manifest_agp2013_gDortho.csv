@@ -1,4 +1,4 @@
-split,file,hash,family,n,holes,k_pg,pg_status,pg_cov,pg_uncovered,pg_secs,k_vg,vg_status,vg_uncovered,k_vg_paper1,paper1_ref_optimal,pg_lt_vg,k_published,generator_archive,dup_same_split,dup_other_splits
+split,file,hash,family,n,holes,k_pg,pg_status,pg_cov,pg_uncovered,pg_secs,k_vg,vg_status,vg_uncovered,k_vg_agpil_label,agpil_label_optimal,pg_lt_vg,k_published,generator_archive,dup_same_split,dup_other_splits
 agp2013_gDortho,AGP2013/gD-ortho-ortho/gD_ortho-ortho_100:400v-40h_1.pol,b4f4b0797b265c70,gD-ortho-ortho,400,40,48,optimal,1.0,0.0,154.14,56,optimal,9.761949441788577e-13,-1,,1,48,gD-ortho-ortho,0,
 agp2013_gDortho,AGP2013/gD-ortho-ortho/gD_ortho-ortho_100:400v-40h_10.pol,684e0947f93d15db,gD-ortho-ortho,400,40,53,optimal,1.0,0.0,109.56,60,optimal,0.0,-1,,1,53,gD-ortho-ortho,0,
 agp2013_gDortho,AGP2013/gD-ortho-ortho/gD_ortho-ortho_100:400v-40h_11.pol,f2725bbe10838ce3,gD-ortho-ortho,400,40,51,optimal,1.0,0.0,201.83,57,optimal,0.0,-1,,1,51,gD-ortho-ortho,0,

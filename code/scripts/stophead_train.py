@@ -1,4 +1,4 @@
-"""Calibrated stop head (paper-1 probe, per step) on a FROZEN policy.
+"""Calibrated stop head (a probe, per step) on a FROZEN policy.
 Rollouts: greedy order of the frozen policy with EOS disabled (ce=True), witness coverage tracked (vis), no environment stop.
 Head: pol.stop (MLP on [q, max_t dyn, mean_t dyn]) trained by BCE to predict P(witness cov >= tau | state with j guards).
 Saves a ce-style checkpoint usable by eval_policy.py --stop_thr and by scripts/stophead_sweep.py.

@@ -57,7 +57,7 @@ class VisibilityOracle:
     def _interior_query(self, x: float, y: float):
         q = Point(x, y)
         if self._prep.contains(q): return q
-        eps = 1e-8 * self.scale; best = None       # vertex / boundary point: nudge inward (VGAGP used 1e-8 on unit coords)
+        eps = 1e-8 * self.scale; best = None       # vertex / boundary point: nudge inward (1e-8 on unit coordinates)
         for ang in np.linspace(0, 2 * math.pi, 24, endpoint=False):
             c = Point(x + eps * math.cos(ang), y + eps * math.sin(ang))
             if self._prep.contains(c):
